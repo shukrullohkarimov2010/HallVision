@@ -4,6 +4,7 @@ use App\Http\Controllers\Edge\ActivateController;
 use App\Http\Controllers\Edge\ClipController;
 use App\Http\Controllers\Edge\CommandController;
 use App\Http\Controllers\Edge\ConfigController;
+use App\Http\Controllers\Edge\FlowController;
 use App\Http\Controllers\Edge\HeartbeatController;
 use App\Http\Controllers\Edge\ObservationController;
 use App\Http\Controllers\Edge\SnapshotController;
@@ -26,5 +27,5 @@ Route::middleware('edge')->group(function () {
     Route::post('heartbeat', HeartbeatController::class);
     Route::post('clips', [ClipController::class, 'create']);
     Route::post('clips/{clip}/complete', [ClipController::class, 'complete'])->whereNumber('clip');
-    // T24: flow.
+    Route::post('flow', [FlowController::class, 'store']);
 });
