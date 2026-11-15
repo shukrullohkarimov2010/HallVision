@@ -11,7 +11,6 @@ import structlog
 
 from .agent import Agent
 from .api_client import ApiError, DeviceRejected
-from .commands import CommandExecutor
 
 log = structlog.get_logger(__name__)
 
@@ -38,7 +37,7 @@ class SyncWorker(threading.Thread):
     ) -> None:
         super().__init__(name="sync", daemon=True)
         self.agent = agent
-        self.commands = CommandExecutor(agent)
+        self.commands = agent.commands
         self.tick_sec = tick_sec
         self._clock = agent.clock
         now = self._clock.monotonic()

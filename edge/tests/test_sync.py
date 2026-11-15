@@ -11,12 +11,19 @@ from fake_api import FakeApi, body, error, ok
 from hallvision_edge.agent import Agent
 from hallvision_edge.api_client import DeviceRejected
 from hallvision_edge.capture import FileSource
+from hallvision_edge.clips import FaceBlurrer, FaceDetector
 from hallvision_edge.clock import FakeClock
 from hallvision_edge.config import DetectorSpec
 from hallvision_edge.detect import Detector, FakeDetector
 from hallvision_edge.settings import Settings
 from hallvision_edge.sync import SyncWorker
 from synth import make_video
+
+
+class NoFaces(FaceDetector):
+    def detect(self, image: Any) -> list[tuple[int, int, int, int]]:
+        return []
+
 
 ROI_A = [[0.1, 0.4], [0.3, 0.4], [0.3, 0.7], [0.1, 0.7]]
 ROI_B = [[0.5, 0.4], [0.7, 0.4], [0.7, 0.7], [0.5, 0.7]]
@@ -76,6 +83,7 @@ class Env:
             source_factory=lambda cam: FileSource(cam.file_path or "", loop=True, clock=clock),
             detector_loader=self.load_detector if detector else (lambda spec: (None, "no model")),
             threaded=False,
+            blurrer_loader=lambda models_dir: FaceBlurrer(NoFaces()),
         )
         self.worker = SyncWorker(self.agent, poll_interval_sec=5, heartbeat_interval_sec=30)
 
@@ -152,6 +160,7 @@ def test_config_is_cached_and_used_offline(env: Env, tmp_path: Path, clock: Fake
         source_factory=env.agent.open_source,
         detector_loader=env.load_detector,
         threaded=False,
+        blurrer_loader=lambda models_dir: None,
     )
     agent.start()
     assert agent.config is not None and set(agent.cameras) == {11}

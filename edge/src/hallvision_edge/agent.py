@@ -17,8 +17,16 @@ import structlog
 from . import __version__, metrics
 from .api_client import ApiClient, DeviceRejected
 from .capture import CaptureWorker, FrameRing, FrameSource, make_source
+from .clips import (
+    ClipService,
+    FaceBlurrer,
+    FaceBlurUnavailable,
+    SegmentRecorder,
+    load_face_blurrer,
+)
 from .clock import Clock, SystemClock, iso_utc
-from .config import CameraConfig, DetectorSpec, EdgeConfig
+from .commands import CommandExecutor
+from .config import CameraConfig, ClipSettings, DetectorSpec, EdgeConfig
 from .detect import Detector, ModelStore, load_detector
 from .outbox import Outbox
 from .pipeline import CameraProcessor, InferenceWorker, flow_key
@@ -30,6 +38,7 @@ log = structlog.get_logger(__name__)
 
 SourceFactory = Callable[[CameraConfig], FrameSource]
 DetectorLoader = Callable[[DetectorSpec], tuple[Detector | None, str | None]]
+BlurrerLoader = Callable[[Path], FaceBlurrer | None]
 
 
 @dataclass
@@ -38,6 +47,7 @@ class CameraRuntime:
     capture: CaptureWorker
     processor: CameraProcessor
     ring: FrameRing
+    recorder: SegmentRecorder
 
 
 class Agent:
@@ -50,6 +60,7 @@ class Agent:
         detector_loader: DetectorLoader | None = None,
         outbox: Outbox | None = None,
         threaded: bool = True,
+        blurrer_loader: BlurrerLoader | None = None,
     ) -> None:
         self.settings = settings
         self.api = api
@@ -59,6 +70,8 @@ class Agent:
         self.outbox = outbox or Outbox(settings.data_dir / "outbox.db", clock=self.clock)
         self._source_factory = source_factory or (lambda cam: make_source(cam, self.clock))
         self._detector_loader = detector_loader or self._default_loader
+        self._blurrer_loader = blurrer_loader or load_face_blurrer
+        self._blurrer: FaceBlurrer | None = None
         self.started_at = self.clock.time()
         self.config: EdgeConfig | None = None
         self.etag: str | None = None
@@ -69,10 +82,19 @@ class Agent:
         self.stop_event = threading.Event()
         self._lock = threading.RLock()
         self._pool: ThreadPoolExecutor | None = (
-            ThreadPoolExecutor(max_workers=2, thread_name_prefix="command") if threaded else None
+            ThreadPoolExecutor(max_workers=4, thread_name_prefix="command") if threaded else None
         )
         self.inference = InferenceWorker(None, self.outbox, clock=self.clock)
         self.sender = OutboxSender(self.outbox, api, clock=self.clock, on_fatal=self.on_fatal)
+        self.commands = CommandExecutor(self)
+        self.clips = ClipService(
+            api,
+            self.clock,
+            recorder_for=self._recorder_for,
+            clip_settings=self._clip_settings,
+            blurrer_for=self.face_blurrer,
+        )
+        self.commands.register("capture_clip", self.clips)
 
     # --- lifecycle -------------------------------------------------------------------------------
     def start(self) -> None:
@@ -163,16 +185,23 @@ class Agent:
 
     def _add_camera(self, cam: CameraConfig) -> None:
         ring = FrameRing()
+        assert self.config is not None
+        recorder = SegmentRecorder(
+            cam.id,
+            Path(self.settings.data_dir) / "ring" / str(cam.id),
+            self.clock,
+            retention_sec=self.settings.ring_seconds,
+            enabled=self.config.settings.clip.enabled,
+        )
         capture = CaptureWorker(
             cam.id,
             partial(self._source_factory, cam),
             cam.fps_target,
-            sinks=[ring],
+            sinks=[ring, recorder],
             clock=self.clock,
         )
-        assert self.config is not None
         processor = CameraProcessor(cam, self.config.settings)
-        self.cameras[cam.id] = CameraRuntime(cam, capture, processor, ring)
+        self.cameras[cam.id] = CameraRuntime(cam, capture, processor, ring, recorder)
         if self.threaded and not self.stop_event.is_set():
             capture.start()
 
@@ -181,6 +210,7 @@ class Agent:
         if rt is None:
             return
         rt.capture.stop()
+        rt.recorder.close(delete=True)
         # keep the partial flow bucket of the removed camera
         for bucket in rt.processor.flush():
             self.outbox.put("flow", bucket, uuid=flow_key(bucket))
@@ -191,6 +221,7 @@ class Agent:
             rt.capture.set_fps_target(cam.fps_target)
             rt.processor.set_fps(cam.fps_target)
         rt.processor.reconfigure(cam, self.config.settings, rt.processor.conf_person)
+        rt.recorder.set_enabled(self.config.settings.clip.enabled)
         rt.config = cam
 
     def sync_config(self, force: bool = False) -> bool:
@@ -214,9 +245,28 @@ class Agent:
         """A new, unopened source for `camera` (used by test_camera and calibration)."""
         return self._source_factory(camera)
 
-    def blurrer_for_snapshots(self) -> Callable[[Any], Any] | None:
-        """Face blur for snapshots when the venue asks for it (set up by the clip module)."""
-        return None
+    def face_blurrer(self) -> FaceBlurrer | None:
+        """YuNet-based blurrer (loaded on first use); None when it cannot be obtained."""
+        if self._blurrer is None:
+            self._blurrer = self._blurrer_loader(Path(self.settings.data_dir) / "models")
+        return self._blurrer
+
+    def blurrer_for_snapshots(self) -> FaceBlurrer | None:
+        """Blur snapshots when the venue asks for it; never upload an unblurred one if it must be
+        blurred."""
+        if self.config is None or not self.config.settings.clip.blur_faces:
+            return None
+        blurrer = self.face_blurrer()
+        if blurrer is None:
+            raise FaceBlurUnavailable("face detector is not available")
+        return blurrer
+
+    def _recorder_for(self, camera_id: int) -> SegmentRecorder | None:
+        rt = self.cameras.get(camera_id)
+        return rt.recorder if rt is not None else None
+
+    def _clip_settings(self) -> ClipSettings:
+        return self.config.settings.clip if self.config is not None else ClipSettings()
 
     # --- heartbeat -------------------------------------------------------------------------------
     def heartbeat_body(self) -> dict[str, Any]:
