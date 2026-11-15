@@ -38,6 +38,7 @@ return [
     */
 
     'guards' => [
+        'edge' => ['driver' => 'edge-token'], // edge_devices.token_hash, see AppServiceProvider
         'web' => [
             'driver' => 'session',
             'provider' => 'users',

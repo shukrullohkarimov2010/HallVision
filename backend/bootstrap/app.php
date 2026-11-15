@@ -1,6 +1,8 @@
 <?php
 
 use App\Exceptions\ApiExceptionRenderer;
+use App\Http\Middleware\EdgeServerTime;
+use App\Http\Middleware\EnsureEdgeDevice;
 use App\Http\Middleware\EnsureOrganization;
 use App\Http\Middleware\EnsureOrganizationActive;
 use App\Http\Middleware\EnsurePlanFeature;
@@ -9,6 +11,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,9 +20,15 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
+        then: function (): void {
+            // Edge API lives under its own prefix and auth guard (docs/03 section 10).
+            Route::middleware('api')->prefix('api/edge/v1')->name('edge.')->group(base_path('routes/edge.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(prepend: [SetLocale::class]);
+        $middleware->api(prepend: [EdgeServerTime::class, SetLocale::class]);
+        // Authenticated edge routes: token guard, device/subscription gate, rate limit.
+        $middleware->group('edge', ['auth:edge', EnsureEdgeDevice::class, 'throttle:edge']);
         $middleware->alias([
             'org' => EnsureOrganization::class,
             'org.active' => EnsureOrganizationActive::class,

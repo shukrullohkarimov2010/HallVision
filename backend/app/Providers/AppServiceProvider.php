@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Services\Edge\DeviceActivation;
 use App\Support\CurrentOrganization;
 use App\Support\PermissionMatrix;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         PermissionMatrix::register();
+
+        // Guard `edge`: Bearer hv_<id>_<secret> -> edge_devices.token_hash = sha256(token) (docs/03 section 10).
+        Auth::viaRequest('edge-token', fn (Request $request) => DeviceActivation::deviceForToken($request->bearerToken()));
+        // docs/01 section 8: edge 600/min per device; activation is public, so it is capped per IP.
+        RateLimiter::for('edge', fn (Request $request) => Limit::perMinute(600)->by('edge:'.($request->user('edge')?->getAuthIdentifier() ?? $request->ip())));
+        RateLimiter::for('edge-activate', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         // OpenAPI docs (/docs/api): open in local/testing, restricted elsewhere (see Scramble config).
         Gate::define('viewApiDocs', fn ($user = null) => app()->environment(['local', 'testing']));

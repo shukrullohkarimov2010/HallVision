@@ -5,15 +5,17 @@ namespace App\Models;
 use App\Enums\EdgeDeviceStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use Database\Factories\EdgeDeviceFactory;
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class EdgeDevice extends Model
+class EdgeDevice extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<EdgeDeviceFactory> */
-    use BelongsToOrganization, HasFactory;
+    use Authenticatable, BelongsToOrganization, HasFactory;
 
     protected $table = 'edge_devices';
 

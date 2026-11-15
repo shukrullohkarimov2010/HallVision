@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
+use App\Http\Controllers\Api\V1\EdgeDeviceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
@@ -63,6 +64,10 @@ Route::prefix('v1')->group(function () {
         Route::post('venues/{venue}/tables', [TableController::class, 'store']);
         Route::post('venues/{venue}/tables/bulk-layout', [TableController::class, 'bulkLayout']);
         Route::apiResource('tables', TableController::class)->only(['show', 'update', 'destroy']);
+
+        Route::get('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'index']);
+        Route::post('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'store']);
+        Route::apiResource('edge-devices', EdgeDeviceController::class)->only(['show', 'update', 'destroy']);
 
         Route::post('invitations', [InvitationController::class, 'store']);
         Route::get('audit-logs', [AuditLogController::class, 'index']);

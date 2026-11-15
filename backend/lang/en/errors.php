@@ -17,4 +17,7 @@ return [
     'already_member' => 'This user already has this role in the organization.',
     'invitation_unavailable' => 'The invitation has already been used or has expired.',
     'last_owner' => 'The last owner of the organization cannot be removed or demoted.',
+    'invalid_activation_code' => 'The activation code is invalid or has expired.',
+    'device_not_activated' => 'The device is not activated or has been disabled.',
+    'device_has_cameras' => 'A device with cameras cannot be deleted.',
 ];

@@ -47,6 +47,17 @@ class ApiException extends Exception
         return new self('plan_limit_reached', __('errors.plan_limit_reached'), 402, $details);
     }
 
+    public static function invalidActivationCode(): self
+    {
+        return new self('invalid_activation_code', __('errors.invalid_activation_code'), 422);
+    }
+
+    /** @param  string  $reason  disabled|subscription|unknown */
+    public static function deviceNotActivated(string $reason): self
+    {
+        return new self('device_not_activated', __('errors.device_not_activated'), 403, ['reason' => $reason]);
+    }
+
     public static function twoFactorRequired(): self
     {
         return new self('two_factor_required', __('errors.two_factor_required'), 403);

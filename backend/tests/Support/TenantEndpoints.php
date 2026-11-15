@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\EdgeDevice;
 use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\Table;
@@ -56,7 +57,13 @@ final class TenantEndpoints
         ['method' => 'GET', 'uri' => 'team?venue_id={venue}'],
         ['method' => 'PATCH', 'uri' => 'team/{membership}', 'body' => ['role' => 'host']],
         ['method' => 'DELETE', 'uri' => 'team/{membership}'],
-        // Append new endpoints below as they are added (T11+).
+        // T13: edge devices
+        ['method' => 'GET', 'uri' => 'venues/{venue}/edge-devices'],
+        ['method' => 'POST', 'uri' => 'venues/{venue}/edge-devices', 'body' => ['name' => 'x']],
+        ['method' => 'GET', 'uri' => 'edge-devices/{edge_device}'],
+        ['method' => 'PATCH', 'uri' => 'edge-devices/{edge_device}', 'body' => ['name' => 'x']],
+        ['method' => 'DELETE', 'uri' => 'edge-devices/{edge_device}'],
+        // Append new endpoints below as they are added (T14+).
     ];
 
     /**
@@ -72,7 +79,7 @@ final class TenantEndpoints
 
         $member = Membership::factory()->create(['organization_id' => $org->id, 'role' => 'waiter', 'venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id];
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => EdgeDevice::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id])->id];
     }
 
     /** @param  array<string, int>  $ids */
