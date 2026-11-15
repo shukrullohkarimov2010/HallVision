@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('subscriptions:check')->daily();
+Schedule::command('devices:check-offline')->everyMinute()->withoutOverlapping();
+Schedule::command('tables:tick')->everyFiveSeconds()->withoutOverlapping(1);

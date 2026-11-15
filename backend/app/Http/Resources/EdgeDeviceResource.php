@@ -23,6 +23,8 @@ class EdgeDeviceResource extends JsonResource
             'config_version' => $this->config_version,
             'last_heartbeat_at' => Iso::format($this->last_heartbeat_at),
             'clock_skew_ms' => $this->last_seen_clock_skew_ms,
+            'clock_skew_alert' => (bool) ($this->metrics['clock_skew_alert'] ?? false),
+            'metrics' => (object) collect($this->metrics ?? [])->only(['uptime_sec', 'cpu_pct', 'mem_pct', 'gpu_pct', 'temp_c', 'disk_free_gb', 'outbox_size', 'cameras'])->all(),
             'activated' => $this->token_hash !== null,
             // The code itself is returned only once, by POST; here only whether a valid one is still waiting.
             'activation_pending' => $this->activation_code_hash !== null && $this->activation_expires_at?->isFuture() === true,

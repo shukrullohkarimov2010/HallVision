@@ -2,16 +2,23 @@
 
 namespace App\Http\Controllers\Edge;
 
+use App\Enums\CameraStatus;
+use App\Enums\CommandType;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
+use App\Models\Camera;
 use App\Models\EdgeCommand;
 use App\Models\EdgeDevice;
+use App\Services\Edge\DeviceHealth;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CommandController extends Controller
 {
+    public function __construct(private readonly DeviceHealth $health) {}
+
     /** Commands older than this are no longer worth executing (a snapshot from an hour ago is useless). */
     public const EXPIRE_AFTER_MINUTES = 60;
 
@@ -70,7 +77,8 @@ class CommandController extends Controller
             throw ApiException::validation(__('errors.result_too_large'), ['result' => [__('errors.result_too_large')]]);
         }
 
-        return DB::transaction(function () use ($device, $command, $data) {
+        $finished = null;
+        $response = DB::transaction(function () use ($device, $command, $data, &$finished) {
             $cmd = EdgeCommand::query()->where('edge_device_id', $device->id)->lockForUpdate()->find($command)
                 ?? throw ApiException::notFound();
 
@@ -82,8 +90,38 @@ class CommandController extends Controller
             }
 
             $cmd->forceFill(['status' => $data['status'], 'result' => $data['result'] ?? [], 'done_at' => now()])->save();
+            $finished = $cmd;
 
             return response()->json(['data' => ['id' => $cmd->id, 'status' => $cmd->status]]);
         });
+
+        if ($finished !== null) {
+            $this->applyTestResult($finished, $device);
+        }
+
+        return $response;
+    }
+
+    /**
+     * `test_camera` answers become camera.online / camera.offline (docs/03 section 5). The agent reports
+     * `{"online": bool, "resolution": {"w": 1920, "h": 1080}}`; a failed command means the camera is not reachable.
+     */
+    private function applyTestResult(EdgeCommand $cmd, EdgeDevice $device): void
+    {
+        if ($cmd->type !== CommandType::TestCamera) {
+            return;
+        }
+        $camera = Camera::query()->where('edge_device_id', $device->id)->find((int) ($cmd->payload['camera_id'] ?? 0));
+        if ($camera === null) {
+            return;
+        }
+
+        $online = $cmd->status === 'done' && (bool) ($cmd->result['online'] ?? true);
+        $w = (int) ($cmd->result['resolution']['w'] ?? 0);
+        $h = (int) ($cmd->result['resolution']['h'] ?? 0);
+        if ($online && $w > 0 && $h > 0) {
+            $camera->forceFill(['resolution_w' => $w, 'resolution_h' => $h])->save();
+        }
+        $this->health->setCameraStatus($camera, $online ? CameraStatus::Online : CameraStatus::Offline, $online ? CarbonImmutable::now() : null);
     }
 }
