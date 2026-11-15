@@ -1,0 +1,10 @@
+{
+    "Reset your password": "Сброс пароля",
+    "You are receiving this email because we received a password reset request for your account.": "Вы получили это письмо, потому что для вашего аккаунта был запрошен сброс пароля.",
+    "Reset Password": "Сбросить пароль",
+    "This password reset link will expire in :count minutes.": "Ссылка для сброса пароля действительна :count минут.",
+    "If you did not request a password reset, no further action is required.": "Если вы не запрашивали сброс пароля, ничего делать не нужно.",
+    "Hello!": "Здравствуйте!",
+    "Regards": "С уважением",
+    "Whoops!": "Ой!"
+}

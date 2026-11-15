@@ -25,7 +25,7 @@ return new class extends Migration
             $table->softDeletes();
         });
         DB::statement('ALTER TABLE users ADD CONSTRAINT chk_users_contact CHECK (email IS NOT NULL OR phone IS NOT NULL)');
-        DB::statement("ALTER TABLE users ADD CONSTRAINT chk_users_locale CHECK (locale IN ('ru','kk','en'))");
+        DB::statement("ALTER TABLE users ADD CONSTRAINT chk_users_locale CHECK (locale IN ('ru','tg','en'))");
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();

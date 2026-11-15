@@ -1,0 +1,33 @@
+{
+  "app": { "name": "HallVision" },
+  "auth": {
+    "login": "Ворид шудан",
+    "register": "Сабти ном",
+    "forgot": "Барқарорсозии рамз",
+    "reset": "Рамзи нав",
+    "acceptInvite": "Қабули даъват",
+    "email": "Email ё телефон",
+    "password": "Рамз",
+    "submit": "Ворид шудан"
+  },
+  "nav": {
+    "dashboard": "Хулоса",
+    "hall": "Толор",
+    "analytics": "Таҳлил",
+    "events": "Рӯйдодҳо",
+    "setup": "Пайвастшавӣ",
+    "settings": "Танзимот",
+    "team": "Даста",
+    "organization": "Ташкилот",
+    "aiReports": "Ҳисоботҳои АМ",
+    "audit": "Аудит",
+    "profile": "Профил",
+    "waiter": "Официант",
+    "admin": "Панели админ"
+  },
+  "common": {
+    "soon": "Ин қисмат дар таҳия аст",
+    "forbidden": "Дастрасӣ нест",
+    "notFound": "Саҳифа ёфт нашуд"
+  }
+}

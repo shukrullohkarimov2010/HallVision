@@ -7,4 +7,7 @@ return [
     ],
 
     'metrics_token' => env('METRICS_TOKEN'),
+
+    // Interface languages: ru (default), tg (Tajik), en.
+    'default_locale' => env('DEFAULT_LOCALE', 'ru'),
 ];

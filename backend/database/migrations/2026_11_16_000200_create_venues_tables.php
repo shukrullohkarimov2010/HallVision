@@ -29,7 +29,7 @@ return new class extends Migration
             $table->softDeletes();
         });
         DB::statement("ALTER TABLE venues ADD CONSTRAINT chk_venues_status CHECK (status IN ('active','paused'))");
-        DB::statement("ALTER TABLE venues ADD CONSTRAINT chk_venues_locale CHECK (locale IN ('ru','kk','en'))");
+        DB::statement("ALTER TABLE venues ADD CONSTRAINT chk_venues_locale CHECK (locale IN ('ru','tg','en'))");
 
         Schema::create('zones', function (Blueprint $table) {
             $table->id();
