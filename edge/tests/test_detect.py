@@ -137,7 +137,10 @@ def test_model_store_downloads_verifies_and_caches(tmp_path: Path) -> None:
 
 
 def test_model_store_rejects_wrong_checksum(tmp_path: Path) -> None:
-    store = ModelStore(tmp_path, lambda _u, dest: dest.write_bytes(b"evil"))
+    def evil(_url: str, dest: Path) -> None:
+        dest.write_bytes(b"evil")
+
+    store = ModelStore(tmp_path, evil)
     with pytest.raises(ModelUnavailable):
         store.ensure(_spec(b"good"))
     assert list(tmp_path.iterdir()) == []

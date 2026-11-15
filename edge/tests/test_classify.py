@@ -59,7 +59,7 @@ def test_hue_range_wrapping_around_red() -> None:
 
 @pytest.mark.parametrize("mode", ["uniform", "both"])
 def test_staff_detected_in_uniform_modes(mode: str) -> None:
-    clf = StaffClassifier(StaffDetection(mode=mode, uniform_hsv=UNIFORM, min_ratio=0.25))  # type: ignore[arg-type]
+    clf = StaffClassifier(StaffDetection(mode=mode, uniform_hsv=UNIFORM, min_ratio=0.25))
     assert clf.is_staff(person_image(BLUE_SHIRT), 1, BOX)
     assert not clf.is_staff(person_image(RED_SHIRT), 2, BOX)
 

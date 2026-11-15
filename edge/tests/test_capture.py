@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import cv2
 import numpy as np
 import pytest
 
@@ -17,7 +18,6 @@ from hallvision_edge.capture import (
     SourceError,
     make_source,
 )
-from hallvision_edge.capture import sources as sources_mod
 from hallvision_edge.clock import FakeClock
 from hallvision_edge.config import CameraConfig
 from synth import blank, make_video
@@ -222,7 +222,7 @@ def test_rtsp_errors_never_contain_password(monkeypatch: pytest.MonkeyPatch) -> 
         def release(self) -> None:
             pass
 
-    monkeypatch.setattr(sources_mod.cv2, "VideoCapture", ClosedCapture)
+    monkeypatch.setattr(cv2, "VideoCapture", ClosedCapture)
     src = RtspSource("rtsp://admin:s3cret@10.0.0.5:554/stream1")
     with pytest.raises(SourceError) as exc:
         src.open()
