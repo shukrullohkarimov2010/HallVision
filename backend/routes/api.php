@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdminController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
@@ -53,6 +54,17 @@ Route::prefix('v1')->group(function () {
         Route::post('two-factor/enable', [TwoFactorController::class, 'enable']);
         Route::post('two-factor/confirm', [TwoFactorController::class, 'confirm']);
         Route::delete('two-factor', [TwoFactorController::class, 'disable']);
+    });
+
+    // Super admin (docs/03 section 9): cross-tenant, no organization header.
+    Route::middleware(['auth:sanctum', 'throttle:api', 'can:admin'])->prefix('admin')->group(function () {
+        Route::get('organizations', [AdminController::class, 'organizations']);
+        Route::patch('organizations/{organization}', [AdminController::class, 'updateOrganization'])->whereNumber('organization');
+        Route::get('edge-devices', [AdminController::class, 'devices']);
+        Route::get('edge-devices/{device}/metrics', [AdminController::class, 'deviceMetrics'])->whereNumber('device');
+        Route::post('edge-devices/{device}/commands', [AdminController::class, 'deviceCommand'])->whereNumber('device');
+        Route::get('stats', [AdminController::class, 'stats']);
+        Route::post('impersonate/{user}', [AdminController::class, 'impersonate'])->whereNumber('user');
     });
 
     // Push tokens belong to the user, not to an organization (docs/03 section 5).

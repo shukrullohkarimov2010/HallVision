@@ -35,4 +35,9 @@ return [
     'shift_already_ended' => 'Навбат аллакай анҷом ёфтааст.',
     'assignment_target_required' => 'Минтақа ё мизро муайян кунед.',
     'notification_already_acknowledged' => 'Огоҳинома аллакай тасдиқ шудааст.',
+    'not_implemented' => 'Ин функсия ҳанӯз амалӣ нашудааст.',
+    'analytics_range_too_long' => 'Давра аз 366 рӯз зиёд буда наметавонад.',
+    'analytics_range_order' => 'Санаи анҷом пеш аз санаи оғоз аст.',
+    'analytics_too_many_rows' => 'Сатрҳо барои содирот аз ҳад зиёданд (зиёда аз :max). Давраро кӯтоҳ кунед.',
+    'impersonation_forbidden' => 'Аз номи суперадминистратор ворид шудан мумкин нест.',
 ];

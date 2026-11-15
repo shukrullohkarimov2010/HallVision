@@ -34,4 +34,9 @@ return [
     'shift_already_ended' => 'The shift has already ended.',
     'assignment_target_required' => 'Specify a zone or a table.',
     'notification_already_acknowledged' => 'The notification has already been acknowledged.',
+    'not_implemented' => 'This feature is not implemented yet.',
+    'analytics_range_too_long' => 'The period may not exceed 366 days.',
+    'analytics_range_order' => 'The end date is before the start date.',
+    'analytics_too_many_rows' => 'Too many rows to export (more than :max). Narrow the period.',
+    'impersonation_forbidden' => 'A super administrator cannot be impersonated.',
 ];

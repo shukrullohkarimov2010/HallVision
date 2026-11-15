@@ -34,4 +34,9 @@ return [
     'shift_already_ended' => 'Смена уже завершена.',
     'assignment_target_required' => 'Укажите зону или стол.',
     'notification_already_acknowledged' => 'Уведомление уже подтверждено.',
+    'not_implemented' => 'Функция пока не реализована.',
+    'analytics_range_too_long' => 'Период не может превышать 366 дней.',
+    'analytics_range_order' => 'Дата окончания раньше даты начала.',
+    'analytics_too_many_rows' => 'Слишком много строк для выгрузки (более :max). Сократите период.',
+    'impersonation_forbidden' => 'Нельзя войти от имени суперадминистратора.',
 ];
