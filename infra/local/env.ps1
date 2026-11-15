@@ -9,3 +9,4 @@ $env:UV_PYTHON_INSTALL_DIR = "$env:HV_TOOLS\python"
 $env:PIP_CACHE_DIR = "$env:HV_TOOLS\cache\pip"
 $env:PLAYWRIGHT_BROWSERS_PATH = "$env:HV_TOOLS\playwright"
 function composer { & php "$env:HV_TOOLS\bin\composer.phar" @args }
+$env:PHPRC = "$env:HV_TOOLS\php"   # php.ini copy with sodium/gmp/redis enabled (see infra/local/php.ini.md)

@@ -14,6 +14,23 @@ $target = $root.'/.env';
 if (! file_exists($target)) {
     copy($example, $target);
     echo ".env created from .env.example\n";
+} else {
+    // append keys that appeared in .env.example after .env was created
+    $have = [];
+    foreach (file($target, FILE_IGNORE_NEW_LINES) ?: [] as $l) {
+        if (preg_match('/^([A-Z0-9_]+)=/', $l, $m)) {
+            $have[$m[1]] = true;
+        }
+    }
+    $add = [];
+    foreach (file($example, FILE_IGNORE_NEW_LINES) ?: [] as $l) {
+        if (preg_match('/^([A-Z0-9_]+)=/', $l, $m) && ! isset($have[$m[1]])) {
+            $add[] = $l;
+        }
+    }
+    if ($add) {
+        file_put_contents($target, "\n".implode("\n", $add)."\n", FILE_APPEND);
+    }
 }
 
 $b64url = static fn (string $bin): string => rtrim(strtr(base64_encode($bin), '+/', '-_'), '=');
@@ -79,4 +96,7 @@ foreach ($updates as $k => $v) {
 }
 
 file_put_contents($target, implode("\n", $lines)."\n");
-echo 'secrets generated: '.($generators ? 'ok' : '')."\n";
+if (is_dir($root.'/backend')) {
+    copy($target, $root.'/backend/.env');
+}
+echo "secrets generated; .env copied to backend/.env\n";
