@@ -30,4 +30,8 @@ return [
     'clip_invalid' => 'Клип бояд MP4-и андозаи оқилона бошад.',
     'event_unknown' => 'Ҳодиса ёфт нашуд.',
     'clip_not_ready' => 'Клип ҳанӯз тайёр нест.',
+    'shift_user_invalid' => 'Ин корбар дар ин муассиса кор намекунад.',
+    'shift_already_running' => 'Навбат аллакай идома дорад.',
+    'shift_already_ended' => 'Навбат аллакай анҷом ёфтааст.',
+    'assignment_target_required' => 'Минтақа ё мизро муайян кунед.',
 ];

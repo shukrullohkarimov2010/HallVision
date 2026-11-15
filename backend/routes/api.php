@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\HallController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\TableActionController;
 use App\Http\Controllers\Api\V1\TableController;
 use App\Http\Controllers\Api\V1\TeamController;
@@ -89,6 +90,11 @@ Route::prefix('v1')->group(function () {
         Route::post('tables/{table}/service-started', [TableActionController::class, 'serviceStarted']);
         Route::post('tables/{table}/cleaned', [TableActionController::class, 'cleaned']);
         Route::post('tables/{table}/feedback', [TableActionController::class, 'feedback']);
+
+        Route::get('venues/{venue}/shifts', [ShiftController::class, 'index']);
+        Route::post('venues/{venue}/shifts/start', [ShiftController::class, 'start']);
+        Route::post('shifts/{shift}/end', [ShiftController::class, 'end']);
+        Route::put('shifts/{shift}/assignments', [ShiftController::class, 'assignments']);
 
         Route::get('venues/{venue}/cameras', [CameraController::class, 'index']);
         Route::post('venues/{venue}/cameras', [CameraController::class, 'store']);

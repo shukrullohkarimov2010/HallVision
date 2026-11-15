@@ -29,4 +29,8 @@ return [
     'clip_invalid' => 'The clip must be an MP4 file of a reasonable size.',
     'event_unknown' => 'The event was not found.',
     'clip_not_ready' => 'The clip is not ready yet.',
+    'shift_user_invalid' => 'This user does not work in this venue.',
+    'shift_already_running' => 'A shift is already running.',
+    'shift_already_ended' => 'The shift has already ended.',
+    'assignment_target_required' => 'Specify a zone or a table.',
 ];

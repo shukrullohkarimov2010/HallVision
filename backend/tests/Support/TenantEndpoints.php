@@ -7,6 +7,7 @@ use App\Models\Clip;
 use App\Models\EdgeDevice;
 use App\Models\Membership;
 use App\Models\Organization;
+use App\Models\Shift;
 use App\Models\Table;
 use App\Models\Venue;
 use App\Models\Zone;
@@ -91,7 +92,12 @@ final class TenantEndpoints
         ['method' => 'GET', 'uri' => 'venues/{venue}/clips'],
         ['method' => 'GET', 'uri' => 'clips/{clip}'],
         ['method' => 'DELETE', 'uri' => 'clips/{clip}'],
-        // Append new endpoints below as they are added (T20+).
+        // T21: shifts
+        ['method' => 'GET', 'uri' => 'venues/{venue}/shifts'],
+        ['method' => 'POST', 'uri' => 'venues/{venue}/shifts/start'],
+        ['method' => 'POST', 'uri' => 'shifts/{shift}/end'],
+        ['method' => 'PUT', 'uri' => 'shifts/{shift}/assignments', 'body' => []],
+        // Append new endpoints below as they are added (T22+).
     ];
 
     /**
@@ -109,7 +115,7 @@ final class TenantEndpoints
         $camera = Camera::factory()->create(['edge_device_id' => $device->id]);
         $member = Membership::factory()->create(['organization_id' => $org->id, 'role' => 'waiter', 'venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => $camera->id, 'clip' => Clip::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'camera_id' => $camera->id, 'storage_path' => 'clips/x.mp4', 'duration_sec' => 20, 'faces_blurred' => true, 'status' => 'ready', 'expires_at' => now()->addDay()])->id];
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => $camera->id, 'shift' => Shift::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'user_id' => $member->user_id, 'started_at' => now()])->id, 'clip' => Clip::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'camera_id' => $camera->id, 'storage_path' => 'clips/x.mp4', 'duration_sec' => 20, 'faces_blurred' => true, 'status' => 'ready', 'expires_at' => now()->addDay()])->id];
     }
 
     /** @param  array<string, int>  $ids */

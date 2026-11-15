@@ -29,4 +29,8 @@ return [
     'clip_invalid' => 'Клип должен быть MP4 разумного размера.',
     'event_unknown' => 'Событие не найдено.',
     'clip_not_ready' => 'Клип ещё не готов.',
+    'shift_user_invalid' => 'Этот пользователь не работает в данном заведении.',
+    'shift_already_running' => 'Смена уже идёт.',
+    'shift_already_ended' => 'Смена уже завершена.',
+    'assignment_target_required' => 'Укажите зону или стол.',
 ];
