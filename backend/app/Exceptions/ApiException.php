@@ -68,9 +68,10 @@ class ApiException extends Exception
         return new self('two_factor_required', __('errors.two_factor_required'), 403);
     }
 
-    public static function rateLimited(int $retryAfter): self
+    /** @param  array<string, mixed>  $details */
+    public static function rateLimited(int $retryAfter, ?string $message = null, array $details = []): self
     {
-        return new self('rate_limited', __('errors.rate_limited'), 429, ['retry_after' => $retryAfter], ['Retry-After' => (string) $retryAfter]);
+        return new self('rate_limited', $message ?? __('errors.rate_limited'), 429, ['retry_after' => $retryAfter] + $details, ['Retry-After' => (string) $retryAfter]);
     }
 
     /** @param  array<string, mixed>  $details */

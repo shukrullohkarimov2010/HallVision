@@ -1,0 +1,33 @@
+<?php
+
+/** Template of the AI report (docs/06 section 7); the same texts as ai-service/app/reports.py. */
+return [
+    'title_daily' => 'Report for :start',
+    'title_weekly' => 'Report for the week :start - :end',
+    'h_highlights' => 'Highlights',
+    'h_problems' => 'Problems',
+    'h_recommendations' => 'Recommendations',
+    'occupancy' => 'Hall occupancy: :v%:cmp',
+    'guests_in' => 'Guests at the entrance: :v:cmp',
+    'sessions' => 'Visits closed: :v',
+    'wait' => 'Waiter wait: :a min on average, up to :b min in the long cases:cmp',
+    'wait_avg_only' => 'Waiter wait: :a min on average:cmp',
+    'vs_prev' => ' (:p% vs previous period)',
+    'exceeded' => 'Wait threshold exceeded: :n:cmp',
+    'peak_hours' => 'Hours with the most exceedances: :items',
+    'tables' => 'Tables with the longest wait: :items',
+    'table_item' => 'table :n (up to :v min)',
+    'anomaly' => 'Anomaly (:metric, :label): deviation z = :z',
+    'metric_occupancy' => 'occupancy',
+    'metric_wait' => 'wait',
+    'no_problems' => 'No significant problems found.',
+    'no_data' => 'Not enough data for the period.',
+    'rec_staff' => 'Add floor staff in peak hours and assign waiters to zones.',
+    'rec_tables' => 'Review service and layout of the tables with the longest wait.',
+    'rec_anomalies' => 'Find the cause of the anomalies: an event, a promotion or an equipment fault.',
+    'rec_busy' => 'Occupancy is high: prepare spare tables and speed up cleaning.',
+    'rec_quiet' => 'Occupancy is low: consider promotions for off-peak hours.',
+    'rec_threshold' => 'Check the wait threshold in settings against the real service pace.',
+    'rec_team' => 'Discuss the results with the floor team.',
+    'rec_next' => 'Compare the figures with the next report.',
+];

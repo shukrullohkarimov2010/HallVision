@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AdminController;
+use App\Http\Controllers\Api\V1\AiReportController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AnalyticsExportController;
 use App\Http\Controllers\Api\V1\AuditLogController;
@@ -145,8 +146,15 @@ Route::prefix('v1')->group(function () {
             Route::get('turnover', [AnalyticsController::class, 'turnover']);
             Route::get('flow', [AnalyticsController::class, 'flow']);
             Route::get('waiters', [AnalyticsController::class, 'waiters']);
+            Route::get('forecast', [AnalyticsController::class, 'forecast']);
             Route::get('heatmap', [AnalyticsController::class, 'heatmap']);
             Route::get('export', AnalyticsExportController::class);
+        });
+        // T28: AI reports (feature `ai_reports` is checked in the controller, after the 404 and 403 checks)
+        Route::prefix('ai-reports')->group(function () {
+            Route::get('/', [AiReportController::class, 'index']);
+            Route::post('generate', [AiReportController::class, 'generate']);
+            Route::get('{ai_report}', [AiReportController::class, 'show'])->whereNumber('ai_report');
         });
         Route::post('invitations', [InvitationController::class, 'store']);
         Route::get('audit-logs', [AuditLogController::class, 'index']);

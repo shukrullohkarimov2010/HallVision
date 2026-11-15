@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\AiReport;
 use App\Models\Camera;
 use App\Models\Clip;
 use App\Models\EdgeDevice;
@@ -116,6 +117,9 @@ final class TenantEndpoints
         ['method' => 'GET', 'uri' => 'analytics/waiters?venue_id={venue}'],
         ['method' => 'GET', 'uri' => 'analytics/forecast?venue_id={venue}'],
         ['method' => 'GET', 'uri' => 'analytics/heatmap?venue_id={venue}'],
+        // T28: AI reports
+        ['method' => 'GET', 'uri' => 'ai-reports?venue_id={venue}'],
+        ['method' => 'GET', 'uri' => 'ai-reports/{ai_report}'],
         ['method' => 'GET', 'uri' => 'analytics/export?venue_id={venue}&type=occupancy&format=csv'],
         // Append new endpoints below as they are added (T24+).
     ];
@@ -135,7 +139,7 @@ final class TenantEndpoints
         $camera = Camera::factory()->create(['edge_device_id' => $device->id]);
         $member = Membership::factory()->create(['organization_id' => $org->id, 'role' => 'waiter', 'venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => $camera->id, 'notification' => Notification::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'user_id' => $member->user_id, 'type' => 'wait_exceeded', 'title' => 't', 'body' => 'b', 'data' => [], 'channel' => 'screen', 'status' => 'sent'])->id, 'notification_rule' => NotificationRule::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'type' => 'wait_exceeded', 'recipient_roles' => ['waiter'], 'escalate_roles' => ['manager']])->id, 'shift' => Shift::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'user_id' => $member->user_id, 'started_at' => now()])->id, 'clip' => Clip::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'camera_id' => $camera->id, 'storage_path' => 'clips/x.mp4', 'duration_sec' => 20, 'faces_blurred' => true, 'status' => 'ready', 'expires_at' => now()->addDay()])->id];
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => $camera->id, 'notification' => Notification::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'user_id' => $member->user_id, 'type' => 'wait_exceeded', 'title' => 't', 'body' => 'b', 'data' => [], 'channel' => 'screen', 'status' => 'sent'])->id, 'notification_rule' => NotificationRule::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'type' => 'wait_exceeded', 'recipient_roles' => ['waiter'], 'escalate_roles' => ['manager']])->id, 'shift' => Shift::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'user_id' => $member->user_id, 'started_at' => now()])->id, 'ai_report' => AiReport::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'period_type' => 'daily', 'period_start' => '2026-11-15', 'period_end' => '2026-11-15', 'language' => 'ru', 'text' => 't', 'structured' => []])->id, 'clip' => Clip::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'camera_id' => $camera->id, 'storage_path' => 'clips/x.mp4', 'duration_sec' => 20, 'faces_blurred' => true, 'status' => 'ready', 'expires_at' => now()->addDay()])->id];
     }
 
     /** @param  array<string, int>  $ids */

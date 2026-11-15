@@ -14,4 +14,5 @@ Schedule::command('tables:tick')->everyFiveSeconds()->withoutOverlapping(1);
 Schedule::command('clips:purge')->hourly()->withoutOverlapping();
 Schedule::command('rollup:hourly')->hourlyAt(2)->withoutOverlapping();
 Schedule::command('rollup:daily')->hourlyAt(10)->withoutOverlapping();
+Schedule::command('reports:generate')->hourlyAt(15)->withoutOverlapping();
 Schedule::command('forecasts:purge')->dailyAt('03:20')->withoutOverlapping();

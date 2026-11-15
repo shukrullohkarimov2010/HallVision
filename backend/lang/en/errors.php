@@ -38,5 +38,7 @@ return [
     'analytics_range_too_long' => 'The period may not exceed 366 days.',
     'analytics_range_order' => 'The end date is before the start date.',
     'analytics_too_many_rows' => 'Too many rows to export (more than :max). Narrow the period.',
+    'ai_report_future_period' => 'The period of the report has not started yet.',
+    'ai_report_limit' => 'Limit of manual report generations reached: :max per 24 hours.',
     'impersonation_forbidden' => 'A super administrator cannot be impersonated.',
 ];
