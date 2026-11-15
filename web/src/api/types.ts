@@ -393,6 +393,8 @@ export interface AppNotification {
     type?: string
     deep_link?: string
     resolved_at?: string
+    alert_id?: string
+    kind?: 'alert' | 'escalation' | 'summary'
   } & Record<string, unknown>
   status: string
   sent_at: string | null

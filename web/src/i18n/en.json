@@ -62,7 +62,10 @@
     "print": "Print",
     "download": "Download",
     "today": "Today",
-    "never": "never"
+    "never": "never",
+    "send": "Send",
+    "unsaved": "You have unsaved changes",
+    "discard": "Discard"
   },
   "lang": {
     "ru": "Русский",
@@ -175,7 +178,8 @@
       "reasonPlaceholder": "For example: guests moved tables",
       "done": "Status changed",
       "feedbackSent": "Thanks, feedback saved",
-      "expected": "What should the status be?"
+      "expected": "What should the status be?",
+      "title": "Manual control"
     },
     "legend": "Legend",
     "soonFree": "next",
@@ -223,7 +227,11 @@
       "waiting": "Table {table}: guests waiting {minutes} min",
       "generic": "Table {table}: needs attention",
       "count": "Active alerts: {n}"
-    }
+    },
+    "polling": "Updating every 10 seconds",
+    "noMatches": "No tables with this status",
+    "sessionSeated": "Seated at",
+    "sessionGuests": "Guests"
   },
   "events": {
     "type": {
@@ -292,6 +300,58 @@
       "host": "Host",
       "waiter": "Waiter",
       "installer": "Installer"
+    },
+    "subtitle": "Who works in the venue and on which shifts",
+    "tabs": {
+      "members": "People",
+      "shifts": "Shifts"
+    },
+    "count": "People: {n}",
+    "invite": "Invite",
+    "inviteTitle": "Invite a team member",
+    "inviteVia": "Invitation method",
+    "via": {
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "role": "Role",
+    "scope": "Access",
+    "scopeVenue": "This venue",
+    "scopeOrg": "Whole organization",
+    "roleHint": {
+      "owner": "Full access, including plan and audit log.",
+      "manager": "Settings, analytics, team and shifts of the venue.",
+      "host": "Hall map and shifts. No analytics or settings.",
+      "waiter": "Waiter app: own tables and notifications.",
+      "installer": "Camera connection and table markup."
+    },
+    "invited": "Invitation sent to {to}",
+    "phoneLinkText": "SMS is not sent yet. Pass this link to the person yourself.",
+    "you": "you",
+    "remove": "Remove from team",
+    "removeTitle": "Remove {name} from the team?",
+    "removeText": "The person loses access to the venue. Their account stays.",
+    "roleChanged": "Role changed",
+    "lastOwner": "The last owner cannot be removed or demoted.",
+    "emptyTitle": "The team is empty",
+    "emptyText": "Invite waiters and managers by email or phone.",
+    "shifts": {
+      "started": "Shift started",
+      "alreadyRunning": "This person already has a shift running.",
+      "ended": "Shift ended",
+      "assignmentsSaved": "Assignments saved",
+      "noZone": "No zone",
+      "employee": "Employee",
+      "start": "Start shift",
+      "emptyTitle": "Nobody is on shift",
+      "emptyText": "Start a shift to assign waiters to zones and tables. Without assignments the alert goes to every waiter on shift.",
+      "active": "On shift",
+      "since": "since {time}",
+      "end": "End shift",
+      "assignments": "Assignments",
+      "assignmentsHint": "Tick the zones a waiter covers. Individual tables are in the last column.",
+      "noZones": "The venue has no zones. Create zones and tables in the setup wizard.",
+      "tables": "Tables"
     }
   },
   "notifications": {
@@ -637,5 +697,176 @@
       "done": "The venue is connected",
       "alreadyDone": "Setup is already complete. You can run the check again."
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Venue",
+    "tabs": {
+      "general": "General",
+      "thresholds": "Thresholds",
+      "notifications": "Notifications",
+      "privacy": "Privacy",
+      "devices": "Cameras and devices"
+    },
+    "general": {
+      "locale": "Venue language"
+    },
+    "thresholds": {
+      "intro": "How long the system waits before changing a table status or raising an alert. The defaults suit most halls.",
+      "resetAll": "Reset all",
+      "default": "Default: {value}",
+      "group": {
+        "presence": "Status detection",
+        "alerts": "Alerts",
+        "system": "System"
+      },
+      "seat_confirm_sec": {
+        "label": "Seating confirmation",
+        "hint": "Guests must stay this long before the table becomes “Seated”."
+      },
+      "leave_confirm_sec": {
+        "label": "Departure confirmation",
+        "hint": "Short breaks shorter than this are not counted as leaving."
+      },
+      "free_confirm_sec": {
+        "label": "“Free” confirmation",
+        "hint": "How long the table must look cleared before it becomes free."
+      },
+      "serve_confirm_sec": {
+        "label": "Waiter visit confirmation",
+        "hint": "The waiter must be at the table this long for the status to become “Serving”."
+      },
+      "wait_threshold_sec": {
+        "label": "Waiter wait threshold",
+        "hint": "How long after seating without a waiter visit the table turns “Waiting” and an alert fires."
+      },
+      "cleaning_sla_sec": {
+        "label": "Cleaning target",
+        "hint": "If the table is not cleared in this time, a cleaning reminder is sent."
+      },
+      "long_stay_sec": {
+        "label": "Long stay",
+        "hint": "After this time guests at a table count as a long stay."
+      },
+      "unknown_after_sec": {
+        "label": "No data after",
+        "hint": "With no observations from the camera for this long the table turns grey “No data”."
+      },
+      "manual_hold_sec": {
+        "label": "Manual status hold",
+        "hint": "After a manual change the automation stays silent for this long."
+      },
+      "tableware": "Use tableware",
+      "tablewareHint": "Detect cleaning from dishes on the table. When off, cleaning is judged by the waiter presence."
+    },
+    "rules": {
+      "intro": "Who gets alerts, when and how often. The waiter wait threshold is set on the “Thresholds” tab.",
+      "add": "Add a rule",
+      "emptyTitle": "No rules yet",
+      "emptyText": "Add a rule to start receiving alerts.",
+      "type": {
+        "wait_exceeded": "Guests waiting for a waiter",
+        "cleaning_exceeded": "Table not cleared",
+        "long_stay": "Long stay",
+        "device_offline": "Device offline",
+        "camera_offline": "Camera unavailable"
+      },
+      "hint": {
+        "wait_exceeded": "Fires when guests are seated and no waiter came within the allowed time.",
+        "cleaning_exceeded": "Reminder when guests left and the table is not cleared for a long time.",
+        "long_stay": "A message when guests stay longer than usual.",
+        "device_offline": "Notifies the manager when the hall computer drops off the network.",
+        "camera_offline": "Notifies when a camera stops sending frames."
+      },
+      "after": "after {time}",
+      "repeatSummary": "repeat every {time} ×{n}",
+      "escalateSummary": "escalate after {time}",
+      "active": "Rule enabled",
+      "quietShort": "quiet {from}–{to}",
+      "threshold": "Threshold",
+      "thresholdFromSettings": "Taken from the “Thresholds” tab",
+      "minutes": "in minutes",
+      "repeat": "Repeat every",
+      "maxRepeats": "Number of repeats",
+      "maxRepeatsHint": "0 to 10",
+      "recipients": "Send to",
+      "rolesRequired": "Pick at least one role",
+      "escalateAfter": "Escalate after",
+      "escalateHint": "Minutes without a reaction. Empty — no escalation",
+      "escalateTo": "Escalate to",
+      "quiet": "Quiet hours",
+      "quietHint": "No notifications are sent during this time.",
+      "quietFrom": "Quiet from",
+      "quietTo": "Quiet until"
+    },
+    "privacy": {
+      "noClips": "Video clips are not included in your plan.",
+      "clips": "Record event clips",
+      "clipsHint": "A short video around alerts. Every view is written to the log.",
+      "blur": "Blur faces",
+      "blurHint": "Faces are blurred before the clip is uploaded to the cloud.",
+      "blurOffWarning": "Face blur is off. You are responsible for complying with personal data law.",
+      "retention": "Keep clips for, days",
+      "retentionHint": "7 to 90 days. After that the clip is deleted automatically.",
+      "blurOffTitle": "Turn off face blur?",
+      "blurOffText": "Clips will be stored with visible faces. This is recorded in the audit log.",
+      "blurOffConfirm": "Turn off blur",
+      "blurOffCheck": "I understand and take responsibility for storing images of people."
+    },
+    "devices": {
+      "emptyTitle": "No devices yet",
+      "emptyText": "Connect the hall computer and cameras in the setup wizard.",
+      "toSetup": "Open the setup wizard",
+      "status": {
+        "pending": "Awaiting activation",
+        "online": "Online",
+        "offline": "Offline",
+        "disabled": "Disabled"
+      },
+      "skew": "Clock drift",
+      "heartbeat": "Last signal",
+      "camera": {
+        "unknown": "No data",
+        "online": "Online",
+        "offline": "Offline",
+        "degraded": "Unstable"
+      },
+      "fps": "fps",
+      "test": "Test",
+      "testQueued": "Test started, the result appears in a few seconds.",
+      "snapshot": "Snapshot",
+      "noCameras": "No cameras are connected to this device.",
+      "removeTitle": "Delete “{name}”?",
+      "removeDeviceText": "The device and its cameras stop sending data. This cannot be undone.",
+      "removeCameraText": "The camera and its table markup will be removed. This cannot be undone."
+    }
+  },
+  "organization": {
+    "title": "Organization",
+    "subtitle": "Plan, limits and invoices",
+    "name": "Organization name",
+    "currentPlan": "Your plan",
+    "status": {
+      "trial": "Trial",
+      "active": "Active",
+      "suspended": "Suspended",
+      "cancelled": "Cancelled"
+    },
+    "trialLeft": "Trial ends in {n} days",
+    "usage": {
+      "venues": "Venues",
+      "cameras": "Cameras",
+      "tables": "Tables"
+    },
+    "unlimited": "unlimited",
+    "compare": "Compare plans",
+    "yours": "Current",
+    "history": "Analytics history",
+    "days": "{n} days",
+    "mailSubject": "HallVision plan change: {plan}",
+    "mailBody": "Organization: {org} (#{id}). I would like to change my plan.",
+    "invoices": "Invoices",
+    "invoicesEmptyTitle": "No invoices yet",
+    "invoicesEmptyText": "Billing is manual for now. PDF invoices will appear here."
   }
 }
