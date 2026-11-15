@@ -15,15 +15,12 @@ class Clip extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'faces_blurred' => 'boolean',
-            'expires_at' => 'datetime',
-            'deleted_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'faces_blurred' => 'boolean',
+        'expires_at' => 'datetime',
+        'deleted_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Camera, $this> */
     public function camera(): BelongsTo

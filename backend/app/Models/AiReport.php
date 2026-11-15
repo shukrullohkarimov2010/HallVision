@@ -16,16 +16,13 @@ class AiReport extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'structured' => 'array',
-            'period_start' => 'date',
-            'period_end' => 'date',
-            'created_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'structured' => 'array',
+        'period_start' => 'date',
+        'period_end' => 'date',
+        'created_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo

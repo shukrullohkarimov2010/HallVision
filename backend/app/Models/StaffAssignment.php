@@ -14,12 +14,9 @@ class StaffAssignment extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+    ];
 
     /** @return BelongsTo<Shift, $this> */
     public function shift(): BelongsTo

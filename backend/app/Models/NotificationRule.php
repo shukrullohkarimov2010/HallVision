@@ -15,17 +15,14 @@ class NotificationRule extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'recipient_roles' => 'array',
-            'escalate_roles' => 'array',
-            'quiet_hours' => 'array',
-            'is_active' => 'boolean',
-            'type' => RuleType::class,
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'recipient_roles' => 'array',
+        'escalate_roles' => 'array',
+        'quiet_hours' => 'array',
+        'is_active' => 'boolean',
+        'type' => RuleType::class,
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo

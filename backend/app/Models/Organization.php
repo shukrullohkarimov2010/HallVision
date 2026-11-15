@@ -22,15 +22,12 @@ class Organization extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'settings' => 'array',
-            'trial_ends_at' => 'datetime',
-            'status' => OrganizationStatus::class,
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'settings' => 'array',
+        'trial_ends_at' => 'datetime',
+        'status' => OrganizationStatus::class,
+    ];
 
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo

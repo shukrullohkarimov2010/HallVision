@@ -13,13 +13,10 @@ class ClipAccessLog extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'accessed_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'accessed_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Clip, $this> */
     public function clip(): BelongsTo

@@ -21,17 +21,14 @@ class EdgeDevice extends Model
 
     protected $hidden = ['token_hash', 'activation_code_hash'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'metrics' => 'array',
-            'status' => EdgeDeviceStatus::class,
-            'last_heartbeat_at' => 'datetime',
-            'activation_expires_at' => 'datetime',
-            'config_version' => 'integer',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'metrics' => 'array',
+        'status' => EdgeDeviceStatus::class,
+        'last_heartbeat_at' => 'datetime',
+        'activation_expires_at' => 'datetime',
+        'config_version' => 'integer',
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo

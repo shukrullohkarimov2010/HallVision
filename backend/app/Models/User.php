@@ -20,18 +20,15 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'two_factor_secret', 'two_factor_recovery_codes'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'password' => 'hashed',
-            'is_super_admin' => 'boolean',
-            'two_factor_secret' => 'encrypted',
-            'two_factor_recovery_codes' => 'encrypted',
-            'two_factor_confirmed_at' => 'datetime',
-            'last_login_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'password' => 'hashed',
+        'is_super_admin' => 'boolean',
+        'two_factor_secret' => 'encrypted',
+        'two_factor_recovery_codes' => 'encrypted',
+        'two_factor_confirmed_at' => 'datetime',
+        'last_login_at' => 'datetime',
+    ];
 
     /**
      * Memberships are read across tenants (needed to resolve the current organization),

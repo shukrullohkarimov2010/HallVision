@@ -14,13 +14,10 @@ class WaiterMetricsDaily extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'bucket_date' => 'date',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'bucket_date' => 'date',
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

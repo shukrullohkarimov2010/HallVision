@@ -18,18 +18,15 @@ class TableEvent extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'payload' => 'array',
-            'type' => EventType::class,
-            'source' => EventSource::class,
-            'occurred_at' => 'datetime',
-            'received_at' => 'datetime',
-            'confidence' => 'float',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'payload' => 'array',
+        'type' => EventType::class,
+        'source' => EventSource::class,
+        'occurred_at' => 'datetime',
+        'received_at' => 'datetime',
+        'confidence' => 'float',
+    ];
 
     /** @return BelongsTo<Table, $this> */
     public function table(): BelongsTo

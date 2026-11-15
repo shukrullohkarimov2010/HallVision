@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
+use App\Support\Tenant;
 use Database\Factories\VenueFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,14 +20,30 @@ class Venue extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
+    /** @var array<string, string> */
+    protected $casts = [
+        'working_hours' => 'array',
+        'settings' => 'array',
+        'privacy' => 'array',
+    ];
+
+    /**
+     * Venues the user may see: all for super admins and organization-wide members, otherwise only own venues.
+     *
+     * @param  Builder<Venue>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
     {
-        return [
-            'working_hours' => 'array',
-            'settings' => 'array',
-            'privacy' => 'array',
-        ];
+        if ($user->is_super_admin) {
+            return;
+        }
+
+        $memberships = $user->memberships()->where('organization_id', Tenant::id())->get();
+        if ($memberships->contains(fn (Membership $m) => $m->venue_id === null)) {
+            return;
+        }
+
+        $query->whereIn('id', $memberships->pluck('venue_id')->filter()->all());
     }
 
     /** @return HasMany<Zone, $this> */

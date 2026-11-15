@@ -16,15 +16,12 @@ class AuditLog extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'before' => 'array',
-            'after' => 'array',
-            'created_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'before' => 'array',
+        'after' => 'array',
+        'created_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

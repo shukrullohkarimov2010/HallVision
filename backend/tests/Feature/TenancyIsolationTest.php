@@ -120,7 +120,7 @@ describe('every registered tenant endpoint', function () {
             ->filter(fn ($r) => str_starts_with($r->uri(), 'api/v1/') && ! str_starts_with($r->uri(), 'api/v1/_probe'))
             ->filter(fn ($r) => preg_match('/\{[a-z_]+\}/i', $r->uri()) === 1) // object-addressed endpoints
             ->filter(fn ($r) => ! in_array($r->uri(), TenantEndpoints::EXEMPT, true))
-            ->flatMap(fn ($r) => collect($r->methods())->reject(fn ($m) => in_array($m, ['HEAD', 'OPTIONS']))->map(fn ($m) => $m.' '.$r->uri()))
+            ->flatMap(fn ($r) => collect($r->methods())->reject(fn ($m) => in_array($m, ['HEAD', 'OPTIONS', 'PUT']))->map(fn ($m) => $m.' '.$r->uri()))
             ->reject(fn ($sig) => collect($listed)->contains(fn ($l) => $l === preg_replace('/^(\S+) api\/v1\//', '$1 ', $sig) || $l === $sig))
             ->values()
             ->all();

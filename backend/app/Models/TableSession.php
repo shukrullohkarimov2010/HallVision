@@ -15,20 +15,17 @@ class TableSession extends Model
 
     protected $guarded = ['id', 'open_table_id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'flags' => 'array',
-            'seated_at' => 'datetime',
-            'first_service_at' => 'datetime',
-            'left_at' => 'datetime',
-            'cleaning_started_at' => 'datetime',
-            'cleaned_at' => 'datetime',
-            'closed_at' => 'datetime',
-            'guests_avg' => 'float',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'flags' => 'array',
+        'seated_at' => 'datetime',
+        'first_service_at' => 'datetime',
+        'left_at' => 'datetime',
+        'cleaning_started_at' => 'datetime',
+        'cleaned_at' => 'datetime',
+        'closed_at' => 'datetime',
+        'guests_avg' => 'float',
+    ];
 
     /** @return BelongsTo<Table, $this> */
     public function table(): BelongsTo

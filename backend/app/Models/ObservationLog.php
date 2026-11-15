@@ -13,14 +13,11 @@ class ObservationLog extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'payload' => 'array',
-            'occurred_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'payload' => 'array',
+        'occurred_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Table, $this> */
     public function table(): BelongsTo

@@ -23,18 +23,15 @@ class Table extends Model
 
     protected $guarded = ['id', 'number_active'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'layout' => 'array',
-            'status' => TableStatus::class,
-            'status_since' => 'datetime',
-            'status_locked_until' => 'datetime',
-            'is_active' => 'boolean',
-            'seats' => 'integer',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'layout' => 'array',
+        'status' => TableStatus::class,
+        'status_since' => 'datetime',
+        'status_locked_until' => 'datetime',
+        'is_active' => 'boolean',
+        'seats' => 'integer',
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo

@@ -5,6 +5,7 @@ namespace Tests\Support;
 use App\Models\Organization;
 use App\Models\Table;
 use App\Models\Venue;
+use App\Models\Zone;
 
 /**
  * Registry of object-addressed client endpoints for TenancyIsolationTest.
@@ -24,12 +25,32 @@ final class TenantEndpoints
         return array_map(fn (array $e) => [$e['method'], $e['uri'], $e['body'] ?? []], self::ENDPOINTS);
     }
 
-    /** @var list<array{method: string, uri: string, body?: array<string, mixed>}> */
+    /** @var list<array{method: string, uri: string, body?: array<mixed>}> */
     public const ENDPOINTS = [
         // Probe routes registered by TenancyIsolationTest (they prove the middleware + binding mechanism).
         ['method' => 'GET', 'uri' => '_probe/venues/{venue}'],
         ['method' => 'GET', 'uri' => '_probe/tables/{table}'],
-        // Real endpoints are appended below from T09 on (venues, zones, tables, cameras, ...).
+
+        // T09: venues, settings, zones, tables
+        ['method' => 'GET', 'uri' => 'venues/{venue}'],
+        ['method' => 'PATCH', 'uri' => 'venues/{venue}', 'body' => ['name' => 'Hacked']],
+        ['method' => 'DELETE', 'uri' => 'venues/{venue}'],
+        ['method' => 'GET', 'uri' => 'venues/{venue}/settings'],
+        ['method' => 'PATCH', 'uri' => 'venues/{venue}/settings', 'body' => ['use_tableware' => false]],
+        ['method' => 'GET', 'uri' => 'venues/{venue}/privacy'],
+        ['method' => 'PATCH', 'uri' => 'venues/{venue}/privacy', 'body' => ['clips_enabled' => false]],
+        ['method' => 'GET', 'uri' => 'venues/{venue}/zones'],
+        ['method' => 'POST', 'uri' => 'venues/{venue}/zones', 'body' => ['name' => 'Z', 'type' => 'hall']],
+        ['method' => 'GET', 'uri' => 'zones/{zone}'],
+        ['method' => 'PATCH', 'uri' => 'zones/{zone}', 'body' => ['name' => 'Hacked']],
+        ['method' => 'DELETE', 'uri' => 'zones/{zone}'],
+        ['method' => 'GET', 'uri' => 'venues/{venue}/tables'],
+        ['method' => 'POST', 'uri' => 'venues/{venue}/tables', 'body' => ['number' => 'X1']],
+        ['method' => 'POST', 'uri' => 'venues/{venue}/tables/bulk-layout', 'body' => [['id' => 1, 'layout' => ['x' => 1, 'y' => 1, 'w' => 1, 'h' => 1]]]],
+        ['method' => 'GET', 'uri' => 'tables/{table}'],
+        ['method' => 'PATCH', 'uri' => 'tables/{table}', 'body' => ['seats' => 2]],
+        ['method' => 'DELETE', 'uri' => 'tables/{table}'],
+        // Append new endpoints below as they are added (T10+).
     ];
 
     /**
@@ -41,8 +62,9 @@ final class TenantEndpoints
     {
         $venue = Venue::factory()->create(['organization_id' => $org->id]);
         $table = Table::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id]);
+        $zone = Zone::factory()->create(['venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id];
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id];
     }
 
     /** @param  array<string, int>  $ids */

@@ -14,15 +14,12 @@ class Subscription extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'current_period_start' => 'datetime',
-            'current_period_end' => 'datetime',
-            'canceled_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'current_period_start' => 'datetime',
+        'current_period_end' => 'datetime',
+        'canceled_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo

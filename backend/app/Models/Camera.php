@@ -22,17 +22,14 @@ class Camera extends Model
 
     protected $hidden = ['rtsp_url_encrypted'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'status' => CameraStatus::class,
-            'last_frame_at' => 'datetime',
-            'snapshot_at' => 'datetime',
-            'fps_target' => 'integer',
-            'rtsp_url_encrypted' => 'encrypted',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'status' => CameraStatus::class,
+        'last_frame_at' => 'datetime',
+        'snapshot_at' => 'datetime',
+        'fps_target' => 'integer',
+        'rtsp_url_encrypted' => 'encrypted',
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo

@@ -16,15 +16,12 @@ class Plan extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'limits' => 'array',
-            'is_active' => 'boolean',
-            'price_month_minor' => 'integer',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'limits' => 'array',
+        'is_active' => 'boolean',
+        'price_month_minor' => 'integer',
+    ];
 
     /** @return HasMany<Organization, $this> */
     public function organizations(): HasMany

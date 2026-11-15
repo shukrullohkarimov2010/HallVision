@@ -14,15 +14,12 @@ class MetricsHourly extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'bucket_start' => 'datetime',
-            'occupancy_avg' => 'float',
-            'occupied_tables_avg' => 'float',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'bucket_start' => 'datetime',
+        'occupancy_avg' => 'float',
+        'occupied_tables_avg' => 'float',
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo

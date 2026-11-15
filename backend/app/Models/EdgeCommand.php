@@ -15,17 +15,14 @@ class EdgeCommand extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'payload' => 'array',
-            'result' => 'array',
-            'type' => CommandType::class,
-            'sent_at' => 'datetime',
-            'done_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'payload' => 'array',
+        'result' => 'array',
+        'type' => CommandType::class,
+        'sent_at' => 'datetime',
+        'done_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<EdgeDevice, $this> */
     public function edgeDevice(): BelongsTo

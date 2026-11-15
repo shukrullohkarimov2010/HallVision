@@ -14,15 +14,12 @@ class TableRoi extends Model
 
     protected $guarded = ['id', 'active_key'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'polygon' => 'array',
-            'is_active' => 'boolean',
-            'version' => 'integer',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'polygon' => 'array',
+        'is_active' => 'boolean',
+        'version' => 'integer',
+    ];
 
     /** @return BelongsTo<Camera, $this> */
     public function camera(): BelongsTo

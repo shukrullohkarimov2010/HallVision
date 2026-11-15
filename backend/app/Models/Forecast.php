@@ -16,14 +16,11 @@ class Forecast extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'predicted_free_at' => 'datetime',
-            'created_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'predicted_free_at' => 'datetime',
+        'created_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Table, $this> */
     public function table(): BelongsTo

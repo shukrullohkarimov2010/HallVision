@@ -6,6 +6,11 @@ use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\TableController;
+use App\Http\Controllers\Api\V1\VenueController;
+use App\Http\Controllers\Api\V1\VenueSettingsController;
+use App\Http\Controllers\Api\V1\ZoneController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -20,14 +25,34 @@ Route::prefix('v1')->group(function () {
         Route::post('password/reset', [PasswordController::class, 'reset']);
     });
 
-    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
-        Route::prefix('auth')->group(function () {
-            Route::post('logout', [LoginController::class, 'logout']);
-            Route::get('me', [MeController::class, 'show']);
-            Route::patch('me', [MeController::class, 'update']);
-            Route::post('two-factor/enable', [TwoFactorController::class, 'enable']);
-            Route::post('two-factor/confirm', [TwoFactorController::class, 'confirm']);
-            Route::delete('two-factor', [TwoFactorController::class, 'disable']);
-        });
+    // Authenticated, organization-independent
+    Route::middleware(['auth:sanctum', 'throttle:api'])->prefix('auth')->group(function () {
+        Route::post('logout', [LoginController::class, 'logout']);
+        Route::get('me', [MeController::class, 'show']);
+        Route::patch('me', [MeController::class, 'update']);
+        Route::post('two-factor/enable', [TwoFactorController::class, 'enable']);
+        Route::post('two-factor/confirm', [TwoFactorController::class, 'confirm']);
+        Route::delete('two-factor', [TwoFactorController::class, 'disable']);
+    });
+
+    // Tenant endpoints: the current organization is resolved by the `org` middleware before route binding.
+    Route::middleware(['auth:sanctum', 'throttle:api', 'org'])->group(function () {
+        Route::get('organization', [OrganizationController::class, 'show']);
+        Route::patch('organization', [OrganizationController::class, 'update']);
+
+        Route::apiResource('venues', VenueController::class);
+        Route::get('venues/{venue}/settings', [VenueSettingsController::class, 'showSettings']);
+        Route::patch('venues/{venue}/settings', [VenueSettingsController::class, 'updateSettings']);
+        Route::get('venues/{venue}/privacy', [VenueSettingsController::class, 'showPrivacy']);
+        Route::patch('venues/{venue}/privacy', [VenueSettingsController::class, 'updatePrivacy']);
+
+        Route::get('venues/{venue}/zones', [ZoneController::class, 'index']);
+        Route::post('venues/{venue}/zones', [ZoneController::class, 'store']);
+        Route::apiResource('zones', ZoneController::class)->only(['show', 'update', 'destroy']);
+
+        Route::get('venues/{venue}/tables', [TableController::class, 'index']);
+        Route::post('venues/{venue}/tables', [TableController::class, 'store']);
+        Route::post('venues/{venue}/tables/bulk-layout', [TableController::class, 'bulkLayout']);
+        Route::apiResource('tables', TableController::class)->only(['show', 'update', 'destroy']);
     });
 });

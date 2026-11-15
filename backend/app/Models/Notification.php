@@ -22,19 +22,16 @@ class Notification extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'data' => 'array',
-            'sent_at' => 'datetime',
-            'delivered_at' => 'datetime',
-            'acknowledged_at' => 'datetime',
-            'status' => NotificationStatus::class,
-            'channel' => NotificationChannelType::class,
-            'ack_action' => AckAction::class,
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'data' => 'array',
+        'sent_at' => 'datetime',
+        'delivered_at' => 'datetime',
+        'acknowledged_at' => 'datetime',
+        'status' => NotificationStatus::class,
+        'channel' => NotificationChannelType::class,
+        'ack_action' => AckAction::class,
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

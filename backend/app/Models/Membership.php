@@ -23,13 +23,10 @@ class Membership extends Model
 
     protected $guarded = ['id', 'venue_key'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'role' => Role::class,
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'role' => Role::class,
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

@@ -14,13 +14,10 @@ class CameraArea extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'geometry' => 'array',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'geometry' => 'array',
+    ];
 
     /** @return BelongsTo<Camera, $this> */
     public function camera(): BelongsTo

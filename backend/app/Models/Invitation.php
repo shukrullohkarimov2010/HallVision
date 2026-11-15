@@ -17,15 +17,12 @@ class Invitation extends Model
 
     protected $hidden = ['token_hash'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'role' => Role::class,
-            'expires_at' => 'datetime',
-            'accepted_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'role' => Role::class,
+        'expires_at' => 'datetime',
+        'accepted_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo

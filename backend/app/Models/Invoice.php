@@ -14,16 +14,13 @@ class Invoice extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'issued_at' => 'datetime',
-            'due_at' => 'datetime',
-            'paid_at' => 'datetime',
-            'amount_minor' => 'integer',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'issued_at' => 'datetime',
+        'due_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'amount_minor' => 'integer',
+    ];
 
     /** @return BelongsTo<Subscription, $this> */
     public function subscription(): BelongsTo

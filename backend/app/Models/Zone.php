@@ -18,13 +18,10 @@ class Zone extends Model
 
     protected $guarded = ['id'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'sort' => 'integer',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'sort' => 'integer',
+    ];
 
     /** @return BelongsTo<Venue, $this> */
     public function venue(): BelongsTo
