@@ -41,6 +41,12 @@ return [
                 'scheme' => env('REVERB_SCHEME', 'https'),
                 'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
             ],
+            // A stopped WebSocket server must cost milliseconds, not the 2 s of the OS connect retry:
+            // clients fall back to polling and processing of observations never waits for sockets.
+            'client_options' => [
+                'connect_timeout' => 0.3,
+                'timeout' => 2,
+            ],
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
             ],

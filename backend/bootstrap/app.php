@@ -18,13 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
-        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
         then: function (): void {
             // Edge API lives under its own prefix and auth guard (docs/03 section 10).
             Route::middleware('api')->prefix('api/edge/v1')->name('edge.')->group(base_path('routes/edge.php'));
         },
     )
+    // POST /broadcasting/auth with the Sanctum bearer token (docs/03 section 11).
+    ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['api', 'auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [EdgeServerTime::class, SetLocale::class]);
         // Authenticated edge routes: token guard, device/subscription gate, rate limit.
