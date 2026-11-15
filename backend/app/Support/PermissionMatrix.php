@@ -154,6 +154,35 @@ final class PermissionMatrix
             ->all();
     }
 
+    /** True when the user's only role for the venue is waiter (such users see just their own tables). */
+    public static function isWaiterOnly(User $user, int $venueId): bool
+    {
+        $roles = self::rolesFor($user, $venueId);
+
+        return $roles !== [] && collect($roles)->every(fn (Role $r) => $r === Role::Waiter);
+    }
+
+    /**
+     * Ids of the venue's tables covered by the user's active shift assignments (directly or through a zone).
+     *
+     * @return list<int>
+     */
+    public static function ownTableIds(User $user, int $venueId): array
+    {
+        $assignments = StaffAssignment::query()
+            ->where('user_id', $user->id)
+            ->whereHas('shift', fn ($q) => $q->whereNull('ended_at')->where('venue_id', $venueId))
+            ->get(['table_id', 'zone_id']);
+
+        $tableIds = $assignments->pluck('table_id')->filter()->all();
+        $zoneIds = $assignments->pluck('zone_id')->filter()->all();
+
+        return Table::query()
+            ->where('venue_id', $venueId)
+            ->where(fn ($q) => $q->whereIn('id', $tableIds)->orWhereIn('zone_id', $zoneIds))
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+    }
+
     public static function venueIdOf(?Model $subject): ?int
     {
         return match (true) {

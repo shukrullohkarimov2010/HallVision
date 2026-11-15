@@ -24,4 +24,5 @@ return [
     'snapshot_missing' => 'Акс ҳанӯз бор нашудааст.',
     'snapshot_invalid' => 'Акс бояд JPEG бошад ва аз 500 КБ зиёд набошад.',
     'result_too_large' => 'Натиҷа аз ҳад калон аст (ҳадди аксар 16 КБ).',
+    'table_action_not_applicable' => 'Амал ба ҳолати ҷории миз мувофиқ нест.',
 ];

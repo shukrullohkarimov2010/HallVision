@@ -77,7 +77,16 @@ final class TenantEndpoints
         ['method' => 'GET', 'uri' => 'cameras/{camera}/snapshot'],
         ['method' => 'POST', 'uri' => 'cameras/{camera}/snapshot'],
         ['method' => 'POST', 'uri' => 'cameras/{camera}/test'],
-        // Append new endpoints below as they are added (T15+).
+        // T17: hall, events, sessions, manual actions
+        ['method' => 'GET', 'uri' => 'venues/{venue}/hall-state'],
+        ['method' => 'GET', 'uri' => 'venues/{venue}/events'],
+        ['method' => 'GET', 'uri' => 'venues/{venue}/sessions'],
+        ['method' => 'GET', 'uri' => 'tables/{table}/sessions'],
+        ['method' => 'PATCH', 'uri' => 'tables/{table}/status', 'body' => ['status' => 'free']],
+        ['method' => 'POST', 'uri' => 'tables/{table}/service-started'],
+        ['method' => 'POST', 'uri' => 'tables/{table}/cleaned'],
+        ['method' => 'POST', 'uri' => 'tables/{table}/feedback', 'body' => ['kind' => 'wrong_status', 'expected_status' => 'free']],
+        // Append new endpoints below as they are added (T18+).
     ];
 
     /**

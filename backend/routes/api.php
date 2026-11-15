@@ -9,9 +9,12 @@ use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
 use App\Http\Controllers\Api\V1\CameraController;
 use App\Http\Controllers\Api\V1\CameraGeometryController;
 use App\Http\Controllers\Api\V1\EdgeDeviceController;
+use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\HallController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\TableActionController;
 use App\Http\Controllers\Api\V1\TableController;
 use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\VenueController;
@@ -70,6 +73,15 @@ Route::prefix('v1')->group(function () {
         Route::get('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'index']);
         Route::post('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'store']);
         Route::apiResource('edge-devices', EdgeDeviceController::class)->only(['show', 'update', 'destroy']);
+
+        Route::get('venues/{venue}/hall-state', [HallController::class, 'state']);
+        Route::get('venues/{venue}/events', [EventController::class, 'events']);
+        Route::get('venues/{venue}/sessions', [EventController::class, 'venueSessions']);
+        Route::get('tables/{table}/sessions', [EventController::class, 'tableSessions']);
+        Route::patch('tables/{table}/status', [TableActionController::class, 'setStatus']);
+        Route::post('tables/{table}/service-started', [TableActionController::class, 'serviceStarted']);
+        Route::post('tables/{table}/cleaned', [TableActionController::class, 'cleaned']);
+        Route::post('tables/{table}/feedback', [TableActionController::class, 'feedback']);
 
         Route::get('venues/{venue}/cameras', [CameraController::class, 'index']);
         Route::post('venues/{venue}/cameras', [CameraController::class, 'store']);
