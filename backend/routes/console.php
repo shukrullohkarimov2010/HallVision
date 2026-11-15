@@ -12,3 +12,5 @@ Schedule::command('subscriptions:check')->daily();
 Schedule::command('devices:check-offline')->everyMinute()->withoutOverlapping();
 Schedule::command('tables:tick')->everyFiveSeconds()->withoutOverlapping(1);
 Schedule::command('clips:purge')->hourly()->withoutOverlapping();
+Schedule::command('rollup:hourly')->hourlyAt(2)->withoutOverlapping();
+Schedule::command('rollup:daily')->hourlyAt(10)->withoutOverlapping();
