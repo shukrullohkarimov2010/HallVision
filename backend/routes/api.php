@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
@@ -64,6 +65,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('tables', TableController::class)->only(['show', 'update', 'destroy']);
 
         Route::post('invitations', [InvitationController::class, 'store']);
+        Route::get('audit-logs', [AuditLogController::class, 'index']);
         Route::get('team', [TeamController::class, 'index']);
         Route::patch('team/{membership}', [TeamController::class, 'update']);
         Route::delete('team/{membership}', [TeamController::class, 'destroy']);
