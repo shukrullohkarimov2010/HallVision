@@ -8,10 +8,10 @@ version = "1.0.0"
 description = "HallVision edge agent: RTSP capture, detection, observations"
 requires-python = ">=3.11"
 dependencies = [
-    "opencv-python-headless>=4.10",
+    "opencv-python>=4.10",
     "numpy>=1.26",
     "onnxruntime>=1.19",
-    "supervision>=0.25",
+    "supervision>=0.25,<0.27",
     "httpx>=0.27",
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
@@ -21,7 +21,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3", "ruff>=0.6", "mypy>=1.11", "types-PyYAML", "types-psutil"]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-PyYAML",
+    "types-psutil",
+    "jsonschema>=4.23",
+]
 
 [project.scripts]
 hv-edge = "hallvision_edge.cli:main"
