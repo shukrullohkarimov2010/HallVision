@@ -23,6 +23,9 @@ final class DeviceActivation
 
     public const CODE_LENGTH = 8;
 
+    /** Fixed token of the seeded demo device (APP_ENV=local only). */
+    public const DEMO_TOKEN = 'hv_demo_token';
+
     public const CODE_TTL_HOURS = 24;
 
     public const POLL_INTERVAL_SEC = 5;
@@ -126,6 +129,11 @@ final class DeviceActivation
     /** Resolves a bearer token (`hv_<id>_<secret>`) to its device, or null. */
     public static function deviceForToken(?string $token): ?EdgeDevice
     {
+        // The demo box of `make seed-demo` uses a fixed token (docs/08 section 2), accepted only on a local machine.
+        if ($token === self::DEMO_TOKEN && app()->environment('local')) {
+            return Tenant::withoutScope(fn () => EdgeDevice::query()->where('token_hash', self::hash($token))->first());
+        }
+
         if ($token === null || preg_match('/^hv_(\d+)_[A-Za-z0-9]{40}$/', $token, $m) !== 1) {
             return null;
         }

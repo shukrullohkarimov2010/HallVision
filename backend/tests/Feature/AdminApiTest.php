@@ -11,6 +11,7 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\Tenant;
+use Carbon\CarbonImmutable;
 use Database\Seeders\PlanSeeder;
 
 function adminHeaders(): array
@@ -89,7 +90,7 @@ it('impersonates a user for 30 minutes with audit, never a super admin', functio
 
     $res = $this->postJson("/api/v1/admin/impersonate/{$owner->id}", [], $h)->assertCreated()->assertJsonPath('data.user.id', $owner->id)->assertJsonPath('data.impersonated_by.name', 'Root');
     $token = $res->json('data.token');
-    expect(Carbon\CarbonImmutable::parse($res->json('data.expires_at'))->diffInMinutes(now(), true))->toBeGreaterThan(29)->toBeLessThan(31);
+    expect(CarbonImmutable::parse($res->json('data.expires_at'))->diffInMinutes(now(), true))->toBeGreaterThan(29)->toBeLessThan(31);
     $this->getJson('/api/v1/auth/me', ['Authorization' => 'Bearer '.$token])->assertOk()->assertJsonPath('data.user.id', $owner->id);
     expect(AuditLog::withoutGlobalScopes()->where('action', 'admin.impersonate')->where('organization_id', $org->id)->exists())->toBeTrue();
 

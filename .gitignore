@@ -12,3 +12,6 @@ __pycache__/
 *.sqlite
 storage/logs/*.log
 /web/dist
+
+# Generated demo media (tools/simulator/make_test_video.py)
+/data/

@@ -1,0 +1,15 @@
+# Guests sit at T02 and nobody comes: after 5 minutes the table turns "waiting" and the waiter of the hall gets an
+# alert (live: the first 4 min 40 s are played 20x faster as history, the rest happens in real time).
+# Then the waiter arrives, the guests leave, the table is cleaned.
+venue_id: 1
+device_token: hv_demo_token
+start_offset: 280     # scenario second 0 = 280 s before the start of the run
+speed: 20
+duration: 1500
+steps:
+  - {at: 0,    table: T02, people: 3, staff: 0, tableware: false}   # guests sit
+  - {at: 60,   table: T02, people: 3, staff: 0, tableware: true}    # dishes on the table
+  - {at: 420,  table: T02, people: 4, staff: 1, tableware: true}    # the waiter finally comes -> serving
+  - {at: 480,  table: T02, people: 3, staff: 0, tableware: true}
+  - {at: 1100, table: T02, people: 0, staff: 0, tableware: true}    # guests left -> cleaning
+  - {at: 1300, table: T02, people: 0, staff: 0, tableware: false}   # cleared -> free

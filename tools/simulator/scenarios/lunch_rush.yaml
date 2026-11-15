@@ -1,0 +1,18 @@
+# A busy lunch: the last hour is replayed 30x faster (about 2 minutes), then the hall lives in real time for
+# another 20 minutes. T02 waits too long, so an alert comes as soon as the replay has caught up.
+venue_id: 1
+device_token: hv_demo_token
+start_offset: 3600
+speed: 30
+duration: 4800
+steps:
+  - {at: 3300, table: T02, people: 3, staff: 0, tableware: false}   # sits 5 min before "now" -> waiting soon after start
+  - {at: 3360, table: T02, people: 3, staff: 0, tableware: true}
+  - {at: 3900, table: T02, people: 4, staff: 1, tableware: true}    # served
+  - {at: 3960, table: T02, people: 3, staff: 0, tableware: true}
+random:
+  tables: [T01, T03, T04, T05, T06, T07, T08, T09, T10, B1, B2]
+  arrivals_per_hour: 24
+  stay_min: [20, 60]
+  wait_min: [1, 7]
+  seed: 42
