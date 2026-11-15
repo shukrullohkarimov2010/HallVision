@@ -1,0 +1,33 @@
+{
+  "app": { "name": "HallVision" },
+  "auth": {
+    "login": "Вход",
+    "register": "Регистрация",
+    "forgot": "Восстановление пароля",
+    "reset": "Новый пароль",
+    "acceptInvite": "Принять приглашение",
+    "email": "Email или телефон",
+    "password": "Пароль",
+    "submit": "Войти"
+  },
+  "nav": {
+    "dashboard": "Сводка",
+    "hall": "Зал",
+    "analytics": "Аналитика",
+    "events": "События",
+    "setup": "Подключение",
+    "settings": "Настройки",
+    "team": "Команда",
+    "organization": "Организация",
+    "aiReports": "ИИ-отчёты",
+    "audit": "Аудит",
+    "profile": "Профиль",
+    "waiter": "Официант",
+    "admin": "Админ-панель"
+  },
+  "common": {
+    "soon": "Раздел в разработке",
+    "forbidden": "Нет доступа",
+    "notFound": "Страница не найдена"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "app": { "name": "HallVision" },
+  "auth": {
+    "login": "Sign in",
+    "register": "Sign up",
+    "forgot": "Password recovery",
+    "reset": "New password",
+    "acceptInvite": "Accept invitation",
+    "email": "Email or phone",
+    "password": "Password",
+    "submit": "Sign in"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "hall": "Hall",
+    "analytics": "Analytics",
+    "events": "Events",
+    "setup": "Setup",
+    "settings": "Settings",
+    "team": "Team",
+    "organization": "Organization",
+    "aiReports": "AI reports",
+    "audit": "Audit log",
+    "profile": "Profile",
+    "waiter": "Waiter",
+    "admin": "Admin panel"
+  },
+  "common": {
+    "soon": "Section under construction",
+    "forbidden": "Access denied",
+    "notFound": "Page not found"
+  }
+}
