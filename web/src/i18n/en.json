@@ -1,18 +1,144 @@
 {
-  "app": { "name": "HallVision" },
+  "app": {
+    "name": "HallVision",
+    "tagline": "Video analytics for restaurant floors"
+  },
+  "common": {
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleted": "Deleted",
+    "confirm": "Confirm",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "edit": "Edit",
+    "add": "Add",
+    "create": "Create",
+    "search": "Search",
+    "all": "All",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No",
+    "copy": "Copy",
+    "copied": "Copied",
+    "reset": "Reset",
+    "apply": "Apply",
+    "filters": "Filters",
+    "optional": "optional",
+    "required": "Required",
+    "soon": "Coming soon",
+    "forbidden": "No access",
+    "forbiddenText": "Your role can't open this section. Ask an owner or a manager if you need access.",
+    "notFound": "Page not found",
+    "notFoundText": "The link is outdated or the address has a typo.",
+    "toHome": "Go home",
+    "error": "Couldn't load data",
+    "errorText": "Check your connection and try again.",
+    "empty": "Nothing here yet",
+    "minutes": "{n} min",
+    "seconds": "{n} s",
+    "seats": "{n} seats",
+    "page": "Page {page} of {total}",
+    "prev": "Previous",
+    "more": "More",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "logout": "Sign out",
+    "menu": "Menu",
+    "skipToContent": "Skip to content",
+    "venue": "Venue",
+    "selectVenue": "Choose a venue",
+    "noVenues": "No venues",
+    "online": "Online",
+    "offline": "Offline",
+    "print": "Print",
+    "download": "Download",
+    "today": "Today",
+    "never": "never"
+  },
+  "lang": {
+    "ru": "Русский",
+    "tg": "Тоҷикӣ",
+    "en": "English"
+  },
   "auth": {
     "login": "Sign in",
+    "loginTitle": "Sign in to HallVision",
+    "loginSubtitle": "Floor, tables and waiters in one place",
     "register": "Sign up",
+    "registerTitle": "Create your venue account",
+    "registerSubtitle": "14 days free, no card needed",
     "forgot": "Password recovery",
+    "forgotLink": "Forgot password?",
+    "forgotText": "Enter your email and we'll send a link to set a new password.",
+    "forgotSent": "If the account exists, the email is on its way. Check your inbox.",
+    "sendLink": "Send link",
     "reset": "New password",
+    "resetDone": "Password changed. Sign in with the new password.",
     "acceptInvite": "Accept invitation",
+    "inviteText": "{org} invites you to join the team as {role}.",
+    "inviteVenue": "Venue: {venue}",
+    "inviteExpired": "This invitation has expired. Ask for a new one.",
+    "inviteAccepted": "This invitation has already been accepted. Sign in to your account.",
+    "inviteInvalid": "Invitation not found. Check the link.",
+    "inviteExisting": "If you already have an account with this email, enter its current password.",
     "email": "Email or phone",
+    "emailOnly": "Email",
     "password": "Password",
-    "submit": "Sign in"
+    "passwordNew": "New password",
+    "passwordConfirm": "Repeat password",
+    "name": "Your name",
+    "organizationName": "Company name",
+    "country": "Country",
+    "timezone": "Time zone",
+    "submit": "Sign in",
+    "createAccount": "Create account",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "toLogin": "Back to sign in",
+    "twoFactorTitle": "Confirm sign-in",
+    "twoFactorText": "Enter the 6-digit code from your authenticator app.",
+    "twoFactorCode": "Code",
+    "useRecovery": "Use a recovery code",
+    "useTotp": "Enter app code",
+    "recoveryCode": "Recovery code",
+    "verify": "Verify",
+    "strength": {
+      "label": "Password strength",
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "passwordHint": "At least 10 characters, letters and numbers",
+    "chooseOrg": "Choose an organization",
+    "chooseOrgText": "You belong to several organizations. Which one are we working with?",
+    "switchOrg": "Switch organization"
+  },
+  "validation": {
+    "required": "Fill in this field",
+    "email": "Enter a valid email",
+    "min": "At least {n} characters",
+    "max": "At most {n} characters",
+    "password": "Use letters and numbers, at least 10 characters",
+    "match": "Passwords don't match",
+    "range": "Value from {min} to {max}",
+    "code": "6-digit code",
+    "rtsp": "The address must start with rtsp:// or rtsps://",
+    "integer": "Enter a whole number"
   },
   "nav": {
-    "dashboard": "Dashboard",
-    "hall": "Hall",
+    "dashboard": "Overview",
+    "hall": "Floor",
+    "hallScreen": "Floor screen",
     "analytics": "Analytics",
     "events": "Events",
     "setup": "Setup",
@@ -23,11 +149,241 @@
     "audit": "Audit log",
     "profile": "Profile",
     "waiter": "Waiter",
-    "admin": "Admin panel"
+    "admin": "Admin panel",
+    "sectionVenue": "Venue",
+    "sectionCompany": "Company",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu"
   },
-  "common": {
-    "soon": "Section under construction",
-    "forbidden": "Access denied",
-    "notFound": "Page not found"
+  "hall": {
+    "status": {
+      "free": "Free",
+      "seated": "Guests seated",
+      "waiting": "Waiting for waiter",
+      "serving": "Being served",
+      "cleaning": "Needs cleaning",
+      "reserved": "Reserved",
+      "unknown": "No data"
+    },
+    "actions": {
+      "free": "Free up",
+      "serving": "Being served",
+      "cleaning": "Needs cleaning",
+      "reserved": "Reserve",
+      "feedback": "AI got it wrong",
+      "reason": "Reason",
+      "reasonPlaceholder": "For example: guests moved tables",
+      "done": "Status changed",
+      "feedbackSent": "Thanks, feedback saved",
+      "expected": "What should the status be?"
+    },
+    "legend": "Legend",
+    "soonFree": "next",
+    "waitsFor": "waiting {time}",
+    "toThreshold": "{time} to threshold",
+    "plan": "Plan",
+    "list": "List",
+    "allZones": "All zones",
+    "zone": "Zone",
+    "noConnection": "No connection to the server",
+    "noConnectionText": "Refreshing data every 10 seconds",
+    "reconnected": "Connection restored",
+    "live": "Live",
+    "queue": "Queue",
+    "queueWait": "≈ {n} min wait",
+    "queueNone": "No queue",
+    "nextFree": "Next free table",
+    "nextFreeIn": "in {n} min",
+    "nextFreeNone": "No forecast yet",
+    "guests": "Guests: {n}",
+    "seatedAt": "Seated at {time}",
+    "waitTime": "Waiting",
+    "stayTime": "At the table",
+    "cleaningTime": "Cleaning",
+    "session": "Current session",
+    "noSession": "Nobody at the table now",
+    "lastEvents": "Recent events",
+    "noEvents": "No events yet",
+    "openClip": "Watch clip",
+    "emptyTables": "No tables on the floor yet",
+    "emptyTablesText": "Add tables on the plan in the setup wizard.",
+    "toSetup": "Open setup",
+    "tableTitle": "Table {number}",
+    "devicesOffline": "Devices offline: {n}",
+    "kiosk": {
+      "enableSound": "Turn on sound",
+      "soundOn": "Sound on",
+      "soundOff": "Sound off",
+      "exitHold": "Press and hold to exit",
+      "accept": "Accept",
+      "newVersion": "A new version is available — reloading the screen",
+      "wakeLock": "The screen will stay on"
+    },
+    "alert": {
+      "waiting": "Table {table}: guests waiting {minutes} min",
+      "generic": "Table {table}: needs attention",
+      "count": "Active alerts: {n}"
+    }
+  },
+  "events": {
+    "type": {
+      "table.seated": "Guests seated",
+      "table.wait_exceeded": "Wait exceeded",
+      "table.service_started": "Waiter arrived",
+      "table.guests_left": "Guests left",
+      "table.cleaning_started": "Needs cleaning",
+      "table.cleaned": "Table cleaned",
+      "table.status_manual": "Manual status change",
+      "table.unknown": "No data",
+      "table.recovered": "Data restored",
+      "table.long_stay": "Long stay",
+      "device.online": "Device online",
+      "device.offline": "Device offline",
+      "camera.online": "Camera online",
+      "camera.offline": "Camera unavailable",
+      "notification.ack": "Notification acknowledged"
+    },
+    "source": {
+      "ai": "AI",
+      "manual": "Manual",
+      "app": "App",
+      "system": "System"
+    }
+  },
+  "team": {
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "host": "Host",
+      "waiter": "Waiter",
+      "installer": "Installer"
+    }
+  },
+  "notifications": {
+    "wait_exceeded": {
+      "title": "Table {table}: waiter needed",
+      "body": "Guests waiting {minutes} min. Zone: {zone}"
+    },
+    "wait_exceeded_repeat": {
+      "title": "Table {table}: still waiting",
+      "body": "{minutes} min without service"
+    },
+    "escalation": {
+      "title": "Escalation: table {table}",
+      "body": "Waiting {minutes} min, no waiter yet"
+    },
+    "cleaning_exceeded": {
+      "title": "Table {table}: needs cleaning",
+      "body": "Table vacated {minutes} min ago"
+    },
+    "long_stay": {
+      "title": "Table {table}: long stay",
+      "body": "Guests seated {minutes} min"
+    },
+    "device_offline": {
+      "title": "Device {name} offline",
+      "body": "No connection for {minutes} min"
+    },
+    "camera_offline": {
+      "title": "Camera {name} unavailable",
+      "body": "No frames for {minutes} min"
+    }
+  },
+  "errors": {
+    "unauthenticated": "Your session has expired. Sign in again.",
+    "forbidden": "You don't have permission for this action",
+    "not_found": "Not found",
+    "validation_failed": "Check the form fields",
+    "conflict": "Already done or conflicts with the current state",
+    "rate_limited": "Too many requests. Wait a moment and try again.",
+    "plan_limit_reached": "Plan limit reached",
+    "two_factor_required": "Confirmation code required",
+    "invalid_credentials": "Wrong login or password",
+    "device_not_activated": "Device is not activated",
+    "invalid_activation_code": "The activation code is wrong or has expired",
+    "table_locked": "The table is temporarily locked",
+    "server_error": "Server error. Try again.",
+    "not_implemented": "Not available yet",
+    "network": "No connection to the server"
+  },
+  "plan": {
+    "title": "Available on another plan",
+    "text": "This feature isn't included in your current plan, {plan}.",
+    "limitTitle": "Plan limit reached",
+    "limitText": "You're using {current} of {limit}. Change the plan to add more.",
+    "subscriptionText": "The organization's subscription is inactive: view-only access.",
+    "cta": "Change plan",
+    "contact": "Contact us to change plan",
+    "feature": {
+      "ai_reports": "AI reports",
+      "api_access": "API access",
+      "clips": "Event video clips",
+      "forecast": "Table release forecast",
+      "waiter_kpi": "Waiter KPIs"
+    },
+    "names": {
+      "starter": "Starter",
+      "pro": "Pro",
+      "network": "Network"
+    },
+    "availableOn": "Available on the {plan} plan"
+  },
+  "profile": {
+    "title": "Profile",
+    "personal": "Personal details",
+    "security": "Security",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "twoFactor": "Two-factor authentication",
+    "twoFactorOn": "On",
+    "twoFactorOff": "Off",
+    "enable2fa": "Turn on 2FA",
+    "disable2fa": "Turn off 2FA",
+    "scanQr": "Scan the QR code in your authenticator app or enter the key manually, then enter the code.",
+    "secret": "Key",
+    "recoveryCodes": "Recovery codes",
+    "recoveryText": "Keep these codes somewhere safe. Each works once and they won't be shown again.",
+    "preferences": "Interface"
+  },
+  "toast": {
+    "forbidden": "No permission",
+    "rateLimited": "Too many requests",
+    "serverError": "Server error",
+    "networkError": "No connection to the server"
+  },
+  "days": {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday"
+  },
+  "venue": {
+    "create": "New venue",
+    "addOption": "+ Add venue",
+    "firstTitle": "Create your first venue",
+    "createText": "Name, address and opening hours. We'll connect the cameras in the next step.",
+    "name": "Name",
+    "address": "Address",
+    "city": "City",
+    "hours": "Opening hours",
+    "opensAt": "{day}: opens",
+    "closesAt": "{day}: closes",
+    "copyToAll": "Apply to all days",
+    "dayOff": "Closed",
+    "createAndSetup": "Create and connect cameras"
+  },
+  "waiter": {
+    "notifications": "Notifications",
+    "shift": "Shift"
+  },
+  "admin": {
+    "organizations": "Organizations",
+    "devices": "Devices",
+    "stats": "Statistics",
+    "impersonating": "You are signed in as {name}",
+    "stopImpersonation": "Back to my account"
   }
 }

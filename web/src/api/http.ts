@@ -1,4 +1,6 @@
-import axios from 'axios'
+import axios, { type AxiosRequestConfig } from 'axios'
+import { emit } from '@/lib/bus'
+import { toApiError } from './errors'
 
 export const TOKEN_KEY = 'hv_token'
 export const ORG_KEY = 'hv_org'
@@ -7,6 +9,13 @@ export const http = axios.create({
   baseURL: '/api/v1',
   headers: { Accept: 'application/json' },
 })
+
+/** Requests that handle errors themselves set `silent: true` (no global toast). */
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    silent?: boolean
+  }
+}
 
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY)
@@ -20,13 +29,61 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(
   (r) => r,
   (error) => {
-    if (error.response?.status === 401) {
+    const err = toApiError(error)
+    const config = (error?.config ?? {}) as AxiosRequestConfig
+    const isAuthCall = String(config.url ?? '').startsWith('/auth/login')
+    if (err.status === 401 && !isAuthCall) {
       localStorage.removeItem(TOKEN_KEY)
-      window.dispatchEvent(new CustomEvent('hv:unauthenticated'))
+      emit('unauthenticated', undefined)
+    } else if (err.status === 402) {
+      emit('plan-limit', err)
+    } else if (!config.silent) {
+      if (err.status === 403) emit('forbidden', err)
+      else if (err.status === 429) emit('rate-limited', err)
+      else if (err.status >= 500 || err.status === 0)
+        emit('server-error', { error: err, retry: () => http.request(config) })
     }
-    if (error.response?.status === 402) {
-      window.dispatchEvent(new CustomEvent('hv:plan-limit', { detail: error.response.data?.error }))
-    }
-    return Promise.reject(error)
+    return Promise.reject(err)
   },
 )
+
+/** Unwraps `{data: …}`. */
+export async function get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+  return (await http.get<{ data: T }>(url, config)).data.data
+}
+export async function post<T>(
+  url: string,
+  body?: unknown,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  return (await http.post<{ data: T }>(url, body, config)).data?.data
+}
+export async function patch<T>(
+  url: string,
+  body?: unknown,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  return (await http.patch<{ data: T }>(url, body, config)).data?.data
+}
+export async function put<T>(url: string, body?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  return (await http.put<{ data: T }>(url, body, config)).data?.data
+}
+export async function del(url: string, config?: AxiosRequestConfig): Promise<void> {
+  await http.delete(url, config)
+}
+
+/** Reads every page of a paginated list (per_page = 100, the API maximum). */
+export async function getAll<T>(url: string, params: Record<string, unknown> = {}): Promise<T[]> {
+  const out: T[] = []
+  let page = 1
+  for (;;) {
+    const res = await http.get<{ data: T[]; meta?: { last_page: number } }>(url, {
+      params: { ...params, page, per_page: 100 },
+    })
+    out.push(...res.data.data)
+    const last = res.data.meta?.last_page ?? 1
+    if (page >= last || page >= 50) break
+    page++
+  }
+  return out
+}
