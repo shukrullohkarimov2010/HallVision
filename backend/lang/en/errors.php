@@ -14,4 +14,7 @@ return [
     'invalid_code' => 'Invalid verification code.',
     'invalid_reset_token' => 'The password reset link is invalid or has expired.',
     'organization_required' => 'Select an organization (X-Organization-Id header).',
+    'already_member' => 'This user already has this role in the organization.',
+    'invitation_unavailable' => 'The invitation has already been used or has expired.',
+    'last_owner' => 'The last owner of the organization cannot be removed or demoted.',
 ];

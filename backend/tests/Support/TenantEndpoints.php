@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\Table;
 use App\Models\Venue;
@@ -50,7 +51,12 @@ final class TenantEndpoints
         ['method' => 'GET', 'uri' => 'tables/{table}'],
         ['method' => 'PATCH', 'uri' => 'tables/{table}', 'body' => ['seats' => 2]],
         ['method' => 'DELETE', 'uri' => 'tables/{table}'],
-        // Append new endpoints below as they are added (T10+).
+
+        // T10: team and invitations (GET /invitations/{token} is public and tenant-less)
+        ['method' => 'GET', 'uri' => 'team?venue_id={venue}'],
+        ['method' => 'PATCH', 'uri' => 'team/{membership}', 'body' => ['role' => 'host']],
+        ['method' => 'DELETE', 'uri' => 'team/{membership}'],
+        // Append new endpoints below as they are added (T11+).
     ];
 
     /**
@@ -64,7 +70,9 @@ final class TenantEndpoints
         $table = Table::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id]);
         $zone = Zone::factory()->create(['venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id];
+        $member = Membership::factory()->create(['organization_id' => $org->id, 'role' => 'waiter', 'venue_id' => $venue->id]);
+
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id];
     }
 
     /** @param  array<string, int>  $ids */

@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\TableController;
+use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\VenueController;
 use App\Http\Controllers\Api\V1\VenueSettingsController;
 use App\Http\Controllers\Api\V1\ZoneController;
@@ -23,6 +25,12 @@ Route::prefix('v1')->group(function () {
         Route::post('two-factor/verify', [LoginController::class, 'verifyTwoFactor']);
         Route::post('password/forgot', [PasswordController::class, 'forgot']);
         Route::post('password/reset', [PasswordController::class, 'reset']);
+    });
+
+    // Public invitation endpoints (the token is the credential).
+    Route::prefix('invitations')->middleware('throttle:auth')->group(function () {
+        Route::get('{token}', [InvitationController::class, 'show']);
+        Route::post('{token}/accept', [InvitationController::class, 'accept']);
     });
 
     // Authenticated, organization-independent
@@ -54,5 +62,10 @@ Route::prefix('v1')->group(function () {
         Route::post('venues/{venue}/tables', [TableController::class, 'store']);
         Route::post('venues/{venue}/tables/bulk-layout', [TableController::class, 'bulkLayout']);
         Route::apiResource('tables', TableController::class)->only(['show', 'update', 'destroy']);
+
+        Route::post('invitations', [InvitationController::class, 'store']);
+        Route::get('team', [TeamController::class, 'index']);
+        Route::patch('team/{membership}', [TeamController::class, 'update']);
+        Route::delete('team/{membership}', [TeamController::class, 'destroy']);
     });
 });
