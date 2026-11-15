@@ -58,6 +58,11 @@ class ApiException extends Exception
         return new self('device_not_activated', __('errors.device_not_activated'), 403, ['reason' => $reason]);
     }
 
+    public static function notImplemented(): self
+    {
+        return new self('not_implemented', __('errors.not_implemented'), 501);
+    }
+
     public static function twoFactorRequired(): self
     {
         return new self('two_factor_required', __('errors.two_factor_required'), 403);

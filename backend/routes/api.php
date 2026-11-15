@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AdminController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
+use App\Http\Controllers\Api\V1\AnalyticsExportController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
@@ -135,6 +137,17 @@ Route::prefix('v1')->group(function () {
         Route::post('cameras/{camera}/snapshot', [CameraController::class, 'requestSnapshot']);
         Route::post('cameras/{camera}/test', [CameraController::class, 'test']);
 
+        // T26: analytics (venue_id is a query parameter)
+        Route::prefix('analytics')->group(function () {
+            Route::get('occupancy', [AnalyticsController::class, 'occupancy']);
+            Route::get('hourly-profile', [AnalyticsController::class, 'hourlyProfile']);
+            Route::get('waiting', [AnalyticsController::class, 'waiting']);
+            Route::get('turnover', [AnalyticsController::class, 'turnover']);
+            Route::get('flow', [AnalyticsController::class, 'flow']);
+            Route::get('waiters', [AnalyticsController::class, 'waiters']);
+            Route::get('heatmap', [AnalyticsController::class, 'heatmap']);
+            Route::get('export', AnalyticsExportController::class);
+        });
         Route::post('invitations', [InvitationController::class, 'store']);
         Route::get('audit-logs', [AuditLogController::class, 'index']);
         Route::get('team', [TeamController::class, 'index']);

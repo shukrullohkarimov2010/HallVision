@@ -7,6 +7,7 @@ use App\Models\CameraArea;
 use App\Models\FlowCount;
 use App\Models\TableEvent;
 use App\Models\Venue;
+use App\Support\Stats;
 use Carbon\CarbonImmutable;
 
 /**
@@ -70,11 +71,17 @@ final class QueueEstimator
     /** Median interval between table releases (`table.cleaned`) of the last 3 hours, 5 minutes if unknown. */
     public function medianGapMinutes(Venue $venue, CarbonImmutable $now): float
     {
+        return $this->medianGapMinutesBetween($venue, $now->subHours(self::GAP_WINDOW_HOURS), $now);
+    }
+
+    /** Median interval between table releases (`table.cleaned`) inside [from, to], 5 minutes if unknown. */
+    public function medianGapMinutesBetween(Venue $venue, CarbonImmutable $from, CarbonImmutable $to): float
+    {
         $times = TableEvent::query()
             ->where('venue_id', $venue->id)
             ->where('type', EventType::TableCleaned->value)
-            ->where('occurred_at', '>=', $now->subHours(self::GAP_WINDOW_HOURS))
-            ->where('occurred_at', '<=', $now)
+            ->where('occurred_at', '>=', $from)
+            ->where('occurred_at', '<=', $to)
             ->orderBy('occurred_at')
             ->pluck('occurred_at')
             ->map(fn ($t) => CarbonImmutable::parse($t)->getTimestamp())
@@ -84,13 +91,7 @@ final class QueueEstimator
         for ($i = 1; $i < count($times); $i++) {
             $gaps[] = ($times[$i] - $times[$i - 1]) / 60;
         }
-        if ($gaps === []) {
-            return self::DEFAULT_GAP_MINUTES;
-        }
-        sort($gaps);
-        $n = count($gaps);
-        $median = $n % 2 === 1 ? $gaps[intdiv($n, 2)] : ($gaps[$n / 2 - 1] + $gaps[$n / 2]) / 2;
 
-        return max($median, 0.0) ?: self::DEFAULT_GAP_MINUTES;
+        return Stats::median($gaps) ?: self::DEFAULT_GAP_MINUTES;
     }
 }
