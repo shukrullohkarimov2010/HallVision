@@ -138,3 +138,41 @@ export const TIMEZONES = [
   'Europe/London',
   'UTC',
 ]
+
+/** Offset (ms) of a zone from UTC at the given instant. */
+function zoneOffsetMs(at: Date, tz: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: safeTz(tz),
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at)
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0)
+  const asUtc = Date.UTC(
+    get('year'),
+    get('month') - 1,
+    get('day'),
+    get('hour'),
+    get('minute'),
+    get('second'),
+  )
+  return asUtc - Math.floor(at.getTime() / 1000) * 1000
+}
+
+/** The UTC instant at which the local calendar day `YYYY-MM-DD` starts in the zone. */
+export function startOfLocalDay(isoDate: string, tz: string): Date {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  const guess = Date.UTC(y, m - 1, d)
+  let t = guess - zoneOffsetMs(new Date(guess), tz)
+  t = guess - zoneOffsetMs(new Date(t), tz) // second pass settles DST edges
+  return new Date(t)
+}
+
+/** The last millisecond of the local calendar day in the zone, as a UTC instant. */
+export function endOfLocalDay(isoDate: string, tz: string): Date {
+  return new Date(startOfLocalDay(addDays(isoDate, 1), tz).getTime() - 1)
+}

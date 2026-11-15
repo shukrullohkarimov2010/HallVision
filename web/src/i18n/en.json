@@ -248,7 +248,42 @@
       "manual": "Manual",
       "app": "App",
       "system": "System"
-    }
+    },
+    "title": "Events and clips",
+    "subtitle": "What happened in the hall and what the camera saw.",
+    "total": "Total: {n}",
+    "typeFilter": "Event type",
+    "table": "Table",
+    "allTables": "All tables",
+    "allSources": "Any source",
+    "sourceLabel": "Source",
+    "from": "From",
+    "to": "To",
+    "onlyClips": "Only with a clip",
+    "emptyTitle": "No events yet",
+    "emptyText": "When something happens in the hall, it will show up here.",
+    "emptyFiltered": "Nothing matches these filters. Change them or reset.",
+    "shown": "Showing {n} of {total}",
+    "cols": {
+      "time": "Time",
+      "type": "Event",
+      "table": "Table",
+      "details": "Details",
+      "source": "Source",
+      "confidence": "Conf.",
+      "clip": "Clip"
+    },
+    "falsePositive": "False detection",
+    "falsePositiveSent": "Marked as an AI mistake",
+    "expectedStatus": "What it should be",
+    "clipPending": "The clip is still uploading. Try again in a minute.",
+    "clipDisabled": "Clip recording is turned off in the privacy settings.",
+    "clipError": "The clip could not be loaded.",
+    "clipNone": "This event has no clip.",
+    "viewLogged": "Viewing is recorded in the log.",
+    "deleteClip": "Delete clip",
+    "deleteClipTitle": "Delete this clip?",
+    "deleteClipText": "The video is deleted permanently. The event stays in the feed."
   },
   "team": {
     "roles": {
