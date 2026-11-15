@@ -385,5 +385,222 @@
     "stats": "Statistics",
     "impersonating": "You are signed in as {name}",
     "stopImpersonation": "Back to my account"
+  },
+  "setup": {
+    "title": "Venue setup",
+    "subtitle": "Six steps from a camera to a live hall map. You can come back to any step later.",
+    "progress": "{done} of {total} done",
+    "step1": {
+      "title": "Device",
+      "text": "A mini PC running the HallVision agent in the restaurant. Add it, enter the code on the device and wait for the Online status.",
+      "emptyTitle": "No devices yet",
+      "emptyText": "Add the first device to get a one-time activation code.",
+      "defaultName": "Device {n}",
+      "name": "Device name",
+      "namePlaceholder": "For example, hv-edge-01",
+      "add": "Add device",
+      "deleteTitle": "Delete this device?",
+      "deleteText": "“{name}” and its cameras will stop sending data.",
+      "agent": "Agent {version}",
+      "status": {
+        "pending": "Waiting for activation",
+        "online": "Online",
+        "offline": "Offline",
+        "disabled": "Disabled"
+      },
+      "code": "Activation code",
+      "ttl": "The code works once and is valid for 24 hours.",
+      "until": "until {when}",
+      "instruction": "Run on the device",
+      "waiting": "Waiting for the device to connect…",
+      "qr": "QR code",
+      "lastSeen": "Last heartbeat",
+      "model": "Model",
+      "cameras": "Cameras",
+      "clock": "Clock",
+      "clockSkew": "Device time differs from the server"
+    },
+    "step2": {
+      "title": "Cameras",
+      "text": "Add the hall cameras by RTSP address (or a video file for testing) and make sure the stream opens.",
+      "emptyTitle": "No cameras yet",
+      "emptyText": "Fill in the form on the right, then press Check.",
+      "status": {
+        "unknown": "Not checked",
+        "online": "Online",
+        "offline": "Offline",
+        "degraded": "Unstable"
+      },
+      "test": "Check",
+      "snapshot": "Get snapshot",
+      "snapshotAgain": "Refresh snapshot",
+      "snapshotAlt": "Camera frame",
+      "noSnapshot": "No snapshot yet",
+      "snapshotWaiting": "Waiting for a frame from the device…",
+      "snapshotTimeout": "No snapshot arrived in 20 seconds. Check that the device is online and try again.",
+      "takenAt": "Taken {when}",
+      "testRunning": "The device is opening the stream…",
+      "testOnline": "The camera works, resolution {resolution}.",
+      "testOffline": "The stream did not open. Check the camera address, login and password.",
+      "testTimeout": "The device did not answer in 30 seconds. Check that it is online.",
+      "addTitle": "New camera",
+      "needDevice": "Add a device in the Device step first.",
+      "name": "Name",
+      "device": "Device",
+      "source": "Source",
+      "sourceFile": "Video file",
+      "rtsp": "RTSP address",
+      "rtspHelp": "How to find the RTSP address of a camera",
+      "filePath": "File path on the device",
+      "fps": "Frames per second (1–10)",
+      "showUrl": "Show address",
+      "hideUrl": "Hide address",
+      "add": "Add camera",
+      "added": "Camera added",
+      "deleteTitle": "Delete this camera?",
+      "deleteText": "The table outlines for “{name}” will be deleted too.",
+      "fpsShort": "{n} FPS"
+    },
+    "step3": {
+      "title": "Hall and tables",
+      "text": "Draw the hall plan: add tables, drag them into place, set the number, seats and zone.",
+      "kinds": {
+        "table": "Table",
+        "bar": "Bar counter",
+        "sofa": "Sofa"
+      },
+      "noZone": "No zone",
+      "zoneTypes": {
+        "hall": "Hall",
+        "terrace": "Terrace",
+        "bar": "Bar"
+      },
+      "duplicateNumber": "This number is already used",
+      "fixErrors": "Fix the marked tables and save again.",
+      "saved": "Plan saved",
+      "addTable": "Add table",
+      "history": "Edit history",
+      "undo": "Undo",
+      "redo": "Redo",
+      "gridHint": "Grid {n} units",
+      "canvas": "Hall plan",
+      "tableLabel": "Table {n}, {seats} seats",
+      "hint": "Double-click the plan to add a table. Arrow keys move the selected table, R rotates, Delete removes, Ctrl+Z and Ctrl+Y undo and redo.",
+      "properties": "Table properties",
+      "selectHint": "Select a table on the plan.",
+      "number": "Number",
+      "seats": "Seats",
+      "kind": "Kind",
+      "zone": "Zone",
+      "zones": "Zones",
+      "zoneName": "New zone name"
+    },
+    "step4": {
+      "title": "Table outlines",
+      "text": "Outline each table on the camera snapshot so the system knows where it is. Entrance and queue are marked here too.",
+      "needCamera": "Add a camera first",
+      "needTables": "Draw the tables on the plan first",
+      "camera": "Camera",
+      "noRoiShort": "no outline",
+      "problems": {
+        "too_few": "At least three points are needed.",
+        "out_of_range": "Points must lie inside the frame.",
+        "duplicate": "Two points coincide.",
+        "self_intersect": "The outline crosses itself. Move the vertices.",
+        "zero_area": "The outline is flat: it has no area.",
+        "duplicate_roi": "Two tables have identical outlines."
+      },
+      "pickTable": "Choose the table you are outlining.",
+      "areaNames": {
+        "entrance_line": "Entrance",
+        "queue_area": "Queue",
+        "ignore_area": "Ignored area"
+      },
+      "alreadyBound": "Table {n} is already outlined on this camera.",
+      "fixShapes": "Fix the shapes marked in red.",
+      "saved": "Outlines saved",
+      "toolbar": "Outline tools",
+      "tools": {
+        "select": "Select",
+        "polygon": "Polygon",
+        "entrance": "Entrance line",
+        "queue": "Queue zone",
+        "ignore": "Ignore area"
+      },
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "forTable": "For table",
+      "canvas": "Camera snapshot for outlining",
+      "hints": {
+        "select": "Drag vertices. Double-click an edge to add one, Del removes. The mouse wheel zooms.",
+        "entrance": "Click twice: the start and the end of the entrance line.",
+        "polygon": "Click the corners. Double-click or Enter finishes, Esc cancels."
+      },
+      "in": "IN",
+      "withoutRoi": "Tables without an outline: {n}",
+      "rois": "Tables on this camera",
+      "noRois": "No outlines yet. Choose Polygon and outline a table.",
+      "areas": "Camera areas",
+      "noAreas": "Entrance, queue and ignored zones are optional.",
+      "inSide": "In: {side}",
+      "sides": {
+        "left": "left",
+        "right": "right"
+      }
+    },
+    "step5": {
+      "title": "Staff and uniform",
+      "text": "So waiters are not counted as guests, set the uniform colour or use the waiter app.",
+      "mode": "How to recognise waiters",
+      "modes": {
+        "uniform": "By uniform",
+        "app": "By app",
+        "both": "Both"
+      },
+      "modeHints": {
+        "uniform": "The camera looks for the uniform colour.",
+        "app": "The waiter starts a shift in the app.",
+        "both": "Most reliable: uniform plus shift."
+      },
+      "camera": "Camera for the sample",
+      "noCamera": "Add a camera and take a snapshot first.",
+      "blocked": "The snapshot storage does not allow reading colours. Set the range with the sliders.",
+      "pickHint": "Click a waiter's uniform on the snapshot and the colour is picked for you.",
+      "appOnly": "The uniform is not used: waiters are recognised by their shift in the app.",
+      "range": "Colour range",
+      "picked": "Picked: H {h}, S {s}, V {v}",
+      "channels": {
+        "h": "Hue (H)",
+        "s": "Saturation (S)",
+        "v": "Brightness (V)"
+      },
+      "minRatio": "Colour share on a person",
+      "minRatioHint": "How much of a silhouette must match the colour to count as a waiter.",
+      "preview": "Show the mask on the snapshot",
+      "matched": "{p}% of the frame matches",
+      "saved": "Staff settings saved",
+      "canvas": "Snapshot for picking the uniform colour"
+    },
+    "step6": {
+      "title": "Check",
+      "text": "Start a test run and compare the table statuses with what is happening in the hall.",
+      "checklist": "What is ready",
+      "checks": {
+        "device": "Device connected",
+        "cameras": "Cameras added",
+        "tables": "Tables on the plan",
+        "rois": "All tables outlined ({n} left)"
+      },
+      "fix": "Fix",
+      "runTitle": "10 minute test run",
+      "runText": "Live statuses refresh every 3 seconds. Seat a guest at a table and see whether it matches.",
+      "start": "Start test run",
+      "stop": "Stop",
+      "devices": "Devices online: {online}, offline: {offline}",
+      "compare": "Does it match reality? If not, go back to the Outlines or Staff steps.",
+      "finish": "All correct, finish",
+      "done": "The venue is connected",
+      "alreadyDone": "Setup is already complete. You can run the check again."
+    }
   }
 }
