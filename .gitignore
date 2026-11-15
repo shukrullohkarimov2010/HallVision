@@ -1,0 +1,14 @@
+.env
+.idea/
+.vscode/
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.sqlite
+storage/logs/*.log
+/web/dist
