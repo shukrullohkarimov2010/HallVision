@@ -22,4 +22,5 @@ return [
     'device_has_cameras' => 'A device with cameras cannot be deleted.',
     'snapshot_missing' => 'The snapshot has not been uploaded yet.',
     'snapshot_invalid' => 'The snapshot must be a JPEG of at most 500 KB.',
+    'result_too_large' => 'The result is too large (16 KB at most).',
 ];

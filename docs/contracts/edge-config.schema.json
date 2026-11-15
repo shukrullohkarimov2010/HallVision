@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hallvision.local/contracts/edge-config.schema.json",
+  "title": "GET /api/edge/v1/config: response body",
+  "description": "Contract between the Laravel ConfigBuilder and the edge agent (docs/03-api.md section 10). Used by backend contract tests and by the edge agent tests.",
+  "type": "object",
+  "required": ["data"],
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["config_version", "venue", "settings", "model", "cameras"],
+      "additionalProperties": false,
+      "properties": {
+        "config_version": { "type": "integer", "minimum": 1 },
+        "venue": {
+          "type": "object",
+          "required": ["id", "timezone"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "integer", "minimum": 1 },
+            "timezone": { "type": "string", "minLength": 1 }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "required": ["use_tableware", "staff_detection", "smoothing_sec", "obs_heartbeat_sec", "clip"],
+          "additionalProperties": false,
+          "properties": {
+            "use_tableware": { "type": "boolean" },
+            "staff_detection": {
+              "type": "object",
+              "required": ["mode", "uniform_hsv", "min_ratio"],
+              "additionalProperties": false,
+              "properties": {
+                "mode": { "enum": ["uniform", "app", "both"] },
+                "uniform_hsv": {
+                  "type": "object",
+                  "required": ["h", "s", "v"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "h": { "$ref": "#/$defs/range2" },
+                    "s": { "$ref": "#/$defs/range2" },
+                    "v": { "$ref": "#/$defs/range2" }
+                  }
+                },
+                "min_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            },
+            "smoothing_sec": { "type": "integer", "minimum": 1 },
+            "obs_heartbeat_sec": { "type": "integer", "minimum": 1 },
+            "clip": {
+              "type": "object",
+              "required": ["enabled", "pre_sec", "post_sec", "blur_faces"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "pre_sec": { "type": "integer", "minimum": 0 },
+                "post_sec": { "type": "integer", "minimum": 0 },
+                "blur_faces": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        "model": {
+          "type": "object",
+          "required": ["detector"],
+          "additionalProperties": false,
+          "properties": {
+            "detector": {
+              "type": "object",
+              "required": ["name", "version", "url", "sha256", "input", "conf", "nms"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "version": { "type": "string", "minLength": 1 },
+                "url": { "type": ["string", "null"] },
+                "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+                "input": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
+                "conf": { "type": "number", "minimum": 0, "maximum": 1 },
+                "nms": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          }
+        },
+        "cameras": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "source_type", "url", "file_path", "fps_target", "rois", "areas"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "integer", "minimum": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "source_type": { "enum": ["rtsp", "file"] },
+              "url": { "type": ["string", "null"], "description": "rtsp(s):// URL with credentials; null for file sources" },
+              "file_path": { "type": ["string", "null"], "description": "path inside the edge device; null for rtsp sources" },
+              "fps_target": { "type": "integer", "minimum": 1, "maximum": 10 },
+              "rois": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["table_id", "polygon"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "table_id": { "type": "integer", "minimum": 1 },
+                    "polygon": { "$ref": "#/$defs/polygon" }
+                  }
+                }
+              },
+              "areas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "type", "geometry"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "type": "integer", "minimum": 1 },
+                    "type": { "enum": ["entrance_line", "queue_area", "ignore_area"] },
+                    "geometry": {
+                      "type": "object",
+                      "properties": {
+                        "p1": { "$ref": "#/$defs/point" },
+                        "p2": { "$ref": "#/$defs/point" },
+                        "in_side": { "enum": ["left", "right"] },
+                        "polygon": { "$ref": "#/$defs/polygon" }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "range2": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0, "maximum": 255 } },
+    "point": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 } },
+    "polygon": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/point" } }
+  }
+}

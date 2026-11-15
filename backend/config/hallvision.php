@@ -14,6 +14,17 @@ return [
     'snapshot_upload_ttl' => 900,   // seconds a pre-signed PUT lives
     'snapshot_max_bytes' => 512000, // 500 KB (docs/03 section 10)
 
+    // Detector model handed to edge agents in GET /edge/v1/config (docs/03 section 10).
+    'edge_model' => [
+        'name' => env('EDGE_MODEL_NAME', 'yolox-s'),
+        'version' => env('EDGE_MODEL_VERSION', '1.0.0'),
+        'url' => env('EDGE_MODEL_URL'),
+        'sha256' => env('EDGE_MODEL_SHA256'),
+        'input' => [640, 640],
+        'conf' => 0.35,
+        'nms' => 0.5,
+    ],
+
     // Interface languages: ru (default), tg (Tajik), en.
     'default_locale' => env('DEFAULT_LOCALE', 'ru'),
 ];
