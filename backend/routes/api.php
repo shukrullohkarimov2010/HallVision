@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
+use App\Http\Controllers\Api\V1\CameraController;
+use App\Http\Controllers\Api\V1\CameraGeometryController;
 use App\Http\Controllers\Api\V1\EdgeDeviceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvitationController;
@@ -68,6 +70,17 @@ Route::prefix('v1')->group(function () {
         Route::get('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'index']);
         Route::post('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'store']);
         Route::apiResource('edge-devices', EdgeDeviceController::class)->only(['show', 'update', 'destroy']);
+
+        Route::get('venues/{venue}/cameras', [CameraController::class, 'index']);
+        Route::post('venues/{venue}/cameras', [CameraController::class, 'store']);
+        Route::apiResource('cameras', CameraController::class)->only(['show', 'update', 'destroy']);
+        Route::get('cameras/{camera}/rois', [CameraGeometryController::class, 'rois']);
+        Route::put('cameras/{camera}/rois', [CameraGeometryController::class, 'replaceRois']);
+        Route::get('cameras/{camera}/areas', [CameraGeometryController::class, 'areas']);
+        Route::put('cameras/{camera}/areas', [CameraGeometryController::class, 'replaceAreas']);
+        Route::get('cameras/{camera}/snapshot', [CameraController::class, 'snapshot']);
+        Route::post('cameras/{camera}/snapshot', [CameraController::class, 'requestSnapshot']);
+        Route::post('cameras/{camera}/test', [CameraController::class, 'test']);
 
         Route::post('invitations', [InvitationController::class, 'store']);
         Route::get('audit-logs', [AuditLogController::class, 'index']);

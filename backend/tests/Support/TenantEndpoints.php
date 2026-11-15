@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Models\Camera;
 use App\Models\EdgeDevice;
 use App\Models\Membership;
 use App\Models\Organization;
@@ -63,7 +64,20 @@ final class TenantEndpoints
         ['method' => 'GET', 'uri' => 'edge-devices/{edge_device}'],
         ['method' => 'PATCH', 'uri' => 'edge-devices/{edge_device}', 'body' => ['name' => 'x']],
         ['method' => 'DELETE', 'uri' => 'edge-devices/{edge_device}'],
-        // Append new endpoints below as they are added (T14+).
+        // T14: cameras, ROI, areas, snapshots
+        ['method' => 'GET', 'uri' => 'venues/{venue}/cameras'],
+        ['method' => 'POST', 'uri' => 'venues/{venue}/cameras', 'body' => ['name' => 'x', 'rtsp_url' => 'rtsp://10.0.0.1/s']],
+        ['method' => 'GET', 'uri' => 'cameras/{camera}'],
+        ['method' => 'PATCH', 'uri' => 'cameras/{camera}', 'body' => ['name' => 'x']],
+        ['method' => 'DELETE', 'uri' => 'cameras/{camera}'],
+        ['method' => 'GET', 'uri' => 'cameras/{camera}/rois'],
+        ['method' => 'GET', 'uri' => 'cameras/{camera}/areas'],
+        ['method' => 'PUT', 'uri' => 'cameras/{camera}/rois', 'body' => []],
+        ['method' => 'PUT', 'uri' => 'cameras/{camera}/areas', 'body' => []],
+        ['method' => 'GET', 'uri' => 'cameras/{camera}/snapshot'],
+        ['method' => 'POST', 'uri' => 'cameras/{camera}/snapshot'],
+        ['method' => 'POST', 'uri' => 'cameras/{camera}/test'],
+        // Append new endpoints below as they are added (T15+).
     ];
 
     /**
@@ -77,9 +91,10 @@ final class TenantEndpoints
         $table = Table::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id]);
         $zone = Zone::factory()->create(['venue_id' => $venue->id]);
 
+        $device = EdgeDevice::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id]);
         $member = Membership::factory()->create(['organization_id' => $org->id, 'role' => 'waiter', 'venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => EdgeDevice::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id])->id];
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => Camera::factory()->create(['edge_device_id' => $device->id])->id];
     }
 
     /** @param  array<string, int>  $ids */

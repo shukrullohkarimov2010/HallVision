@@ -199,4 +199,12 @@ return [
 
     'attributes' => [],
 
+    'polygon' => [
+        'points' => 'A polygon needs 3 to 64 points.',
+        'range' => 'Point coordinates must be numbers between 0 and 1.',
+        'duplicate' => 'Points must not repeat.',
+        'self_intersection' => 'The outline must not cross itself.',
+        'area' => 'The area is too small.',
+        'identical' => 'This region is identical to another one.',
+    ],
 ];

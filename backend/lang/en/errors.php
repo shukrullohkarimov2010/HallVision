@@ -20,4 +20,6 @@ return [
     'invalid_activation_code' => 'The activation code is invalid or has expired.',
     'device_not_activated' => 'The device is not activated or has been disabled.',
     'device_has_cameras' => 'A device with cameras cannot be deleted.',
+    'snapshot_missing' => 'The snapshot has not been uploaded yet.',
+    'snapshot_invalid' => 'The snapshot must be a JPEG of at most 500 KB.',
 ];
