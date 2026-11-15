@@ -12,7 +12,13 @@ class TableEvent extends Model
 {
     use BelongsToOrganization;
 
+    /** The table has no created_at / updated_at: the moment of receipt is `received_at`. */
+    const CREATED_AT = 'received_at';
+
     const UPDATED_AT = null;
+
+    /** DATETIME(3) columns: keep milliseconds (thresholds are compared to the millisecond). */
+    protected $dateFormat = 'Y-m-d H:i:s.v';
 
     protected $table = 'table_events';
 

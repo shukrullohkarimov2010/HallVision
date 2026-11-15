@@ -11,6 +11,9 @@ class TableSession extends Model
 {
     use BelongsToOrganization;
 
+    /** DATETIME(3) columns: keep milliseconds (thresholds are compared to the millisecond). */
+    protected $dateFormat = 'Y-m-d H:i:s.v';
+
     protected $table = 'table_sessions';
 
     protected $guarded = ['id', 'open_table_id'];

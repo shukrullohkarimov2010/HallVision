@@ -3,6 +3,7 @@
 use App\Http\Controllers\Edge\ActivateController;
 use App\Http\Controllers\Edge\CommandController;
 use App\Http\Controllers\Edge\ConfigController;
+use App\Http\Controllers\Edge\ObservationController;
 use App\Http\Controllers\Edge\SnapshotController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,5 +20,6 @@ Route::middleware('edge')->group(function () {
     Route::get('config', ConfigController::class);
     Route::get('commands', [CommandController::class, 'index']);
     Route::post('commands/{command}/result', [CommandController::class, 'result'])->whereNumber('command');
-    // T16: observations. T18: heartbeat. T19: clips. T24: flow.
+    Route::post('observations', [ObservationController::class, 'store']);
+    // T18: heartbeat. T19: clips. T24: flow.
 });

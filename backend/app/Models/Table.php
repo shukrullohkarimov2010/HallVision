@@ -19,6 +19,9 @@ class Table extends Model
     /** @use HasFactory<TableFactory> */
     use BelongsToOrganization, HasFactory, SoftDeletes;
 
+    /** DATETIME(3) columns: keep milliseconds (thresholds are compared to the millisecond). */
+    protected $dateFormat = 'Y-m-d H:i:s.v';
+
     protected $table = 'tables';
 
     protected $guarded = ['id', 'number_active'];
@@ -29,6 +32,7 @@ class Table extends Model
         'status' => TableStatus::class,
         'status_since' => 'datetime',
         'status_locked_until' => 'datetime',
+        'fsm_state' => 'array',
         'is_active' => 'boolean',
         'seats' => 'integer',
     ];
