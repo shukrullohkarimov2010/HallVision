@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\HallController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvitationController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PushTokenController;
@@ -98,6 +99,9 @@ Route::prefix('v1')->group(function () {
         Route::post('tables/{table}/service-started', [TableActionController::class, 'serviceStarted']);
         Route::post('tables/{table}/cleaned', [TableActionController::class, 'cleaned']);
         Route::post('tables/{table}/feedback', [TableActionController::class, 'feedback']);
+
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/{notification}/ack', [NotificationController::class, 'ack']);
 
         Route::get('venues/{venue}/notification-rules', [NotificationRuleController::class, 'index']);
         Route::post('venues/{venue}/notification-rules', [NotificationRuleController::class, 'store']);

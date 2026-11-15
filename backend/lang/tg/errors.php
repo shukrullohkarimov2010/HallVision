@@ -34,4 +34,5 @@ return [
     'shift_already_running' => 'Навбат аллакай идома дорад.',
     'shift_already_ended' => 'Навбат аллакай анҷом ёфтааст.',
     'assignment_target_required' => 'Минтақа ё мизро муайян кунед.',
+    'notification_already_acknowledged' => 'Огоҳинома аллакай тасдиқ шудааст.',
 ];

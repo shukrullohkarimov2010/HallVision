@@ -33,4 +33,5 @@ return [
     'shift_already_running' => 'A shift is already running.',
     'shift_already_ended' => 'The shift has already ended.',
     'assignment_target_required' => 'Specify a zone or a table.',
+    'notification_already_acknowledged' => 'The notification has already been acknowledged.',
 ];

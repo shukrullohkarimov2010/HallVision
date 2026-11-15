@@ -33,4 +33,5 @@ return [
     'shift_already_running' => 'Смена уже идёт.',
     'shift_already_ended' => 'Смена уже завершена.',
     'assignment_target_required' => 'Укажите зону или стол.',
+    'notification_already_acknowledged' => 'Уведомление уже подтверждено.',
 ];
