@@ -114,6 +114,7 @@ final class TenantEndpoints
         ['method' => 'GET', 'uri' => 'analytics/turnover?venue_id={venue}'],
         ['method' => 'GET', 'uri' => 'analytics/flow?venue_id={venue}'],
         ['method' => 'GET', 'uri' => 'analytics/waiters?venue_id={venue}'],
+        ['method' => 'GET', 'uri' => 'analytics/forecast?venue_id={venue}'],
         ['method' => 'GET', 'uri' => 'analytics/heatmap?venue_id={venue}'],
         ['method' => 'GET', 'uri' => 'analytics/export?venue_id={venue}&type=occupancy&format=csv'],
         // Append new endpoints below as they are added (T24+).

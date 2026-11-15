@@ -31,7 +31,8 @@ function planOrg(string $planCode = 'starter', string $status = 'active', array 
 
 function planHeaders(Organization $org, bool $superAdmin = false): array
 {
-    $user = $superAdmin ? User::factory()->superAdmin()->create() : User::factory()->create();
+    // 2FA confirmed: some tests travel past the 2FA grace period of a new owner (T49).
+    $user = ($superAdmin ? User::factory()->superAdmin() : User::factory())->create(['two_factor_confirmed_at' => now()]);
     if (! $superAdmin) {
         Membership::factory()->create(['user_id' => $user->id, 'organization_id' => $org->id, 'role' => Role::Owner]);
     }

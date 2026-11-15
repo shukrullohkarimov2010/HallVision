@@ -10,6 +10,7 @@ function Svc { & "$PSScriptRoot\infra\local\services.ps1" @args }
 function TestBackend { if (Has "backend/artisan") { Run backend { php artisan test } } else { "backend: not created yet" } }
 function TestAi { if (Has "ai-service/pyproject.toml") { Run ai-service { .\.venv\Scripts\python.exe -m pytest -q } } else { "ai-service: not created yet" } }
 function TestEdge { if (Has "edge/pyproject.toml") { Run edge { .\.venv\Scripts\python.exe -m pytest -q } } else { "edge: not created yet" } }
+function TestSecurity { Run tools/security { ..\..\edge\.venv\Scripts\python.exe -m pytest -q tests } }
 function TestSim { if (Has "tools/simulator/sim_events.py") { Run tools/simulator { ..\..\edge\.venv\Scripts\python.exe -m pytest -q tests } } }
 function TestWeb { if (Has "web/package.json") { Run web { npm run test } } else { "web: not created yet" } }
 
@@ -31,13 +32,14 @@ switch ($Target) {
     "test-ai" { TestAi }
     "test-edge" { TestEdge }
     "test-web" { TestWeb }
-    "test" { TestBackend; TestAi; TestEdge; TestSim; TestWeb }
+    "test" { TestBackend; TestAi; TestEdge; TestSim; TestSecurity; TestWeb }
     "test-e2e" { if (Has "web/playwright.config.ts") { Run web { npx playwright test } } else { "e2e: not created yet" } }
     "lint" {
         if (Has "backend/artisan") { Run backend { vendor/bin/pint --test }; Run backend { vendor/bin/phpstan analyse --memory-limit=1G } }
         if (Has "web/package.json") { Run web { npm run lint }; Run web { npx vue-tsc --noEmit } }
         if (Has "edge/pyproject.toml") { Run edge { .\.venv\Scripts\python.exe -m ruff check . }; Run edge { .\.venv\Scripts\python.exe -m mypy src } }
         if (Has "ai-service/pyproject.toml") { Run ai-service { .\.venv\Scripts\python.exe -m ruff check . }; Run ai-service { .\.venv\Scripts\python.exe -m mypy app } }
+        Run tools/security { ..\..\edge\.venv\Scripts\python.exe secret_scan.py }
         "lint ok"
     }
     # The simulator talks to the backend through the demo device (docs/04 section 12); a scenario can be passed: .\make.ps1 sim scenarios\waiting_alert.yaml

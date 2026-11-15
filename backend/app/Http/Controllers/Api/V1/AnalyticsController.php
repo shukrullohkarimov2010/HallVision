@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Api\V1;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Venue;
 use App\Services\Analytics\AnalyticsQuery;
 use App\Services\Analytics\AnalyticsReports;
 use App\Services\Analytics\MetricsReader;
 use App\Services\Billing\PlanLimits;
+use App\Services\Forecast\ForecastClient;
 use App\Support\PermissionMatrix;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Analytics, read side (docs/03 section 8). Roles: owner/manager everything, host only occupancy (`analytics.light`),
@@ -65,6 +68,22 @@ class AnalyticsController extends Controller
         $own = $user instanceof User && PermissionMatrix::isWaiterOnly($user, $q->venue->id) ? $user->id : null;
 
         return response()->json(['data' => $this->reports->waiters($q, $own)]);
+    }
+
+    /**
+     * GET /analytics/forecast (feature `forecast`, `analytics.light`: the host sees it too): release forecast of the
+     * occupied and cleaning tables, the next table to free up and the expected flow of the next hours.
+     */
+    public function forecast(Request $request, ForecastClient $forecast): JsonResponse
+    {
+        $request->validate(['venue_id' => ['required', 'integer', 'min:1']]);
+        $venue = Venue::query()->find((int) $request->input('venue_id')) ?? throw ApiException::notFound();
+        Gate::authorize('analytics.light', $venue);
+        if (! PlanLimits::hasFeature($venue->organization ?? throw ApiException::notFound(), 'forecast')) {
+            throw ApiException::planLimitReached(['feature' => 'forecast']);
+        }
+
+        return response()->json(['data' => $forecast->report($venue)]);
     }
 
     /** GET /analytics/heatmap: V2, not implemented in the MVP. */

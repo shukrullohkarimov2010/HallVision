@@ -13,6 +13,7 @@ use App\Models\Venue;
 use App\Services\Audit;
 use App\Services\Billing\PlanLimits;
 use App\Services\Edge\ConfigVersion;
+use App\Services\Forecast\ForecastClient;
 use App\Support\VenueDefaults;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Gate;
 
 class TableController extends Controller
 {
-    public function index(Request $request, Venue $venue): JsonResponse
+    public function index(Request $request, Venue $venue, ForecastClient $forecastClient): JsonResponse
     {
         Gate::authorize('hall.view', $venue);
 
@@ -30,7 +31,9 @@ class TableController extends Controller
             ->when($request->query('status'), fn ($q, $status) => $q->whereIn('status', (array) $status))
             ->orderBy('number')->orderBy('id');
 
-        return $this->paginated($query->paginate($this->perPage($request)), fn (Table $t) => (new TableResource($t))->resolve());
+        $forecast = $forecastClient->tables($venue);
+
+        return $this->paginated($query->paginate($this->perPage($request)), fn (Table $t) => (new TableResource($t))->withForecast($forecast->overlay($t->id, $t->status->value))->resolve());
     }
 
     public function store(TableRequest $request, Venue $venue): JsonResponse
@@ -50,11 +53,12 @@ class TableController extends Controller
         return (new TableResource($table->refresh()->load(['currentSession', 'venue'])))->response()->setStatusCode(201);
     }
 
-    public function show(Table $table): TableResource
+    public function show(Table $table, ForecastClient $forecastClient): TableResource
     {
         Gate::authorize('hall.view', $table);
+        $table->load(['currentSession', 'venue']);
 
-        return new TableResource($table->load(['currentSession', 'venue']));
+        return (new TableResource($table))->withForecast($forecastClient->tables($table->venue)->overlay($table->id, $table->status->value));
     }
 
     public function update(TableRequest $request, Table $table): TableResource
@@ -86,7 +90,7 @@ class TableController extends Controller
     }
 
     /** Saves the floor plan: positions of many tables at once (one transaction). */
-    public function bulkLayout(BulkLayoutRequest $request, Venue $venue): JsonResponse
+    public function bulkLayout(BulkLayoutRequest $request, Venue $venue, ForecastClient $forecastClient): JsonResponse
     {
         Gate::authorize('venue.tables', $venue);
 
@@ -97,6 +101,6 @@ class TableController extends Controller
         });
         Audit::log('table.layout_updated', $venue, null, ['tables' => count($request->validated('items'))]);
 
-        return $this->index($request, $venue);
+        return $this->index($request, $venue, $forecastClient);
     }
 }

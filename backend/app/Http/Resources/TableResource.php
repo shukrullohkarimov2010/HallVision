@@ -10,13 +10,26 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Table as in docs/03-api.md section 2. `soon_free` / `predicted_free_at` come from the forecast (T27);
- * until then they are false / null (callers may set `additional['forecast']`).
+ * Table as in docs/03-api.md section 2. `soon_free` / `predicted_free_at` come from the forecast (T27) through
+ * `withForecast(VenueForecast::overlay())`; without it they are false / null.
  *
  * @mixin Table
  */
 class TableResource extends JsonResource
 {
+    /** @var array{soon_free: bool, predicted_free_at: string|null} */
+    private array $forecast = ['soon_free' => false, 'predicted_free_at' => null];
+
+    /**
+     * @param  array{soon_free: bool, predicted_free_at: string|null}  $overlay
+     */
+    public function withForecast(array $overlay): static
+    {
+        $this->forecast = $overlay;
+
+        return $this;
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -38,8 +51,8 @@ class TableResource extends JsonResource
                 'guests' => $session->guests_peak,
                 'first_service_at' => Iso::format($session->first_service_at),
             ] : null,
-            'soon_free' => (bool) ($this->additional['soon_free'] ?? false),
-            'predicted_free_at' => $this->additional['predicted_free_at'] ?? null,
+            'soon_free' => $this->forecast['soon_free'],
+            'predicted_free_at' => $this->forecast['predicted_free_at'],
             'layout' => $this->layout,
             'is_active' => $this->is_active,
         ];

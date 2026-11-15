@@ -8,6 +8,10 @@ return [
 
     'metrics_token' => env('METRICS_TOKEN'),
 
+    // Mandatory 2FA for owners and super admins (docs/01 section 8), with a grace period for new accounts.
+    'enforce_two_factor' => (bool) env('ENFORCE_TWO_FACTOR', true),
+    'two_factor_grace_days' => (int) env('TWO_FACTOR_GRACE_DAYS', 7),
+
     // Object storage disk for snapshots and clips (S3 / MinIO); pre-signed URLs need an S3-compatible disk.
     'media_disk' => env('MEDIA_DISK', 's3'),
     'snapshot_ttl' => 300,          // seconds a pre-signed GET lives (docs/03 section 5)

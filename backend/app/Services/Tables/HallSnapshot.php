@@ -8,6 +8,7 @@ use App\Http\Resources\TableResource;
 use App\Models\EdgeDevice;
 use App\Models\Table;
 use App\Models\Venue;
+use App\Services\Forecast\VenueForecast;
 use Illuminate\Support\Collection;
 
 /** What the hall map needs (docs/03 section 6): used by GET hall-state and by the WebSocket summary event. */
@@ -51,8 +52,10 @@ final class HallSnapshot
     }
 
     /** @return array<string, mixed> one table as in docs/03 section 2 */
-    public static function tablePayload(Table $table): array
+    public static function tablePayload(Table $table, ?VenueForecast $forecast = null): array
     {
-        return (new TableResource($table->loadMissing(['currentSession', 'venue'])))->resolve();
+        $resource = new TableResource($table->loadMissing(['currentSession', 'venue']));
+
+        return ($forecast === null ? $resource : $resource->withForecast($forecast->overlay($table->id, $table->status->value)))->resolve();
     }
 }

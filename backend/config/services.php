@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'ai_service' => [
+        // Internal ai-service (forecast, AI reports); empty URL = not configured, the PHP fallbacks are used.
+        'url' => env('AI_SERVICE_URL'),
+        'key' => env('AI_SERVICE_KEY'),
+        'timeout' => (int) env('AI_SERVICE_TIMEOUT', 3),
+        // AI reports may take longer: an LLM call sits behind the endpoint.
+        'report_timeout' => (int) env('AI_SERVICE_REPORT_TIMEOUT', 40),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

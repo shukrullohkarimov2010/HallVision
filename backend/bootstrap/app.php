@@ -6,6 +6,8 @@ use App\Http\Middleware\EnsureEdgeDevice;
 use App\Http\Middleware\EnsureOrganization;
 use App\Http\Middleware\EnsureOrganizationActive;
 use App\Http\Middleware\EnsurePlanFeature;
+use App\Http\Middleware\EnsureTwoFactor;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -27,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // POST /broadcasting/auth with the Sanctum bearer token (docs/03 section 11).
     ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['api', 'auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
         $middleware->api(prepend: [EdgeServerTime::class, SetLocale::class]);
         // Authenticated edge routes: token guard, device/subscription gate, rate limit.
         $middleware->group('edge', ['auth:edge', EnsureEdgeDevice::class, 'throttle:edge']);
@@ -34,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'org' => EnsureOrganization::class,
             'org.active' => EnsureOrganizationActive::class,
             'plan.feature' => EnsurePlanFeature::class,
+            '2fa' => EnsureTwoFactor::class,
         ]);
         // The tenant must be known before route-model binding runs, otherwise every binding is a 404.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureOrganization::class);

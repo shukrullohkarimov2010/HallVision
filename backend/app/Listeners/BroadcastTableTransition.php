@@ -8,6 +8,8 @@ use App\Events\TableTransitioned;
 use App\Models\Table;
 use App\Models\TableEvent;
 use App\Models\Venue;
+use App\Services\Forecast\ForecastClient;
+use App\Services\Forecast\VenueForecast;
 use App\Services\Tables\HallSnapshot;
 use App\Support\Tenant;
 use Throwable;
@@ -18,6 +20,8 @@ use Throwable;
  */
 class BroadcastTableTransition
 {
+    public function __construct(private readonly ForecastClient $forecasts) {}
+
     public function handle(TableTransitioned $e): void
     {
         try {
@@ -28,17 +32,32 @@ class BroadcastTableTransition
                     return;
                 }
 
+                $forecast = $this->forecast($venue);
                 $last = TableEvent::query()->whereIn('id', $e->eventIds)->orderByDesc('occurred_at')->orderByDesc('id')->first();
                 TableUpdated::dispatch(
                     $e->organizationId,
                     $e->venueId,
-                    HallSnapshot::tablePayload($table),
+                    HallSnapshot::tablePayload($table, $forecast),
                     $last ? ['type' => $last->type->value, 'id' => $last->id] : null,
                 );
-                HallSummaryUpdated::dispatch($e->organizationId, $e->venueId, HallSnapshot::summary(HallSnapshot::tables($venue)));
+                HallSummaryUpdated::dispatch($e->organizationId, $e->venueId, HallSnapshot::summary(HallSnapshot::tables($venue)), $forecast->nextFree);
             });
         } catch (Throwable $exception) {
             report($exception);
+        }
+    }
+
+    /** A table changed, so the cached forecast of the venue is stale; a forecast failure never blocks the broadcast. */
+    private function forecast(Venue $venue): VenueForecast
+    {
+        try {
+            $this->forecasts->forget($venue->id);
+
+            return $this->forecasts->tables($venue);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return VenueForecast::empty();
         }
     }
 }

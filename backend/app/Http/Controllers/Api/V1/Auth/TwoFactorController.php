@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\PasswordConfirmationRequest;
 use App\Http\Requests\Auth\TwoFactorCodeRequest;
 use App\Services\Auth\TwoFactorService;
+use App\Support\TwoFactorPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,11 @@ class TwoFactorController extends Controller
         $user = $request->user();
         if (! Hash::check($request->string('password')->toString(), $user->password)) {
             throw ApiException::invalidCredentials();
+        }
+
+        // Owners and super admins must keep 2FA on (docs/01 section 8).
+        if (TwoFactorPolicy::required($user)) {
+            throw ApiException::twoFactorRequired();
         }
 
         $this->twoFactor->disable($user);

@@ -59,7 +59,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Super admin (docs/03 section 9): cross-tenant, no organization header.
-    Route::middleware(['auth:sanctum', 'throttle:api', 'can:admin'])->prefix('admin')->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:api', '2fa', 'can:admin'])->prefix('admin')->group(function () {
         Route::get('organizations', [AdminController::class, 'organizations']);
         Route::patch('organizations/{organization}', [AdminController::class, 'updateOrganization'])->whereNumber('organization');
         Route::get('edge-devices', [AdminController::class, 'devices']);
@@ -76,7 +76,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Tenant endpoints: the current organization is resolved by the `org` middleware before route binding.
-    Route::middleware(['auth:sanctum', 'throttle:api', 'org', 'org.active'])->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:api', '2fa', 'org', 'org.active'])->group(function () {
         Route::get('organization', [OrganizationController::class, 'show']);
         Route::patch('organization', [OrganizationController::class, 'update']);
 
