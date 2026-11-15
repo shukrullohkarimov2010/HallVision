@@ -274,7 +274,7 @@ def test_table_release_invalid_input_422(payload: dict[str, Any]) -> None:
     assert r.status_code == 422
 
 
-@pytest.mark.parametrize("path", ["/forecast/table-release", "/forecast/flow"])
+@pytest.mark.parametrize("path", ["/forecast/table-release", "/forecast/flow", "/reports/generate"])
 def test_internal_key_required(path: str) -> None:
     c = TestClient(app)
     assert c.post(path, json={}).status_code == 401
