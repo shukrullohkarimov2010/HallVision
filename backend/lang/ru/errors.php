@@ -13,4 +13,5 @@ return [
     'server_error' => 'Внутренняя ошибка сервера.',
     'invalid_code' => 'Неверный код подтверждения.',
     'invalid_reset_token' => 'Ссылка для сброса пароля недействительна или устарела.',
+    'organization_required' => 'Укажите организацию (заголовок X-Organization-Id).',
 ];

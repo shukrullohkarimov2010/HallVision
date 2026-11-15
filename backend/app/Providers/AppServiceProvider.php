@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\CurrentOrganization;
+use App\Support\PermissionMatrix;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        PermissionMatrix::register();
+
         // OpenAPI docs (/docs/api): open in local/testing, restricted elsewhere (see Scramble config).
         Gate::define('viewApiDocs', fn ($user = null) => app()->environment(['local', 'testing']));
 

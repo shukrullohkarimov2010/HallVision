@@ -14,4 +14,5 @@ return [
     'server_error' => 'Хатои дохилии сервер.',
     'invalid_code' => 'Рамзи тасдиқ нодуруст аст.',
     'invalid_reset_token' => 'Пайванди барқарорсозии рамз дуруст нест ё мӯҳлаташ гузаштааст.',
+    'organization_required' => 'Ташкилотро муайян кунед (сарлавҳаи X-Organization-Id).',
 ];

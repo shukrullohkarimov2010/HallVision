@@ -13,4 +13,5 @@ return [
     'server_error' => 'Internal server error.',
     'invalid_code' => 'Invalid verification code.',
     'invalid_reset_token' => 'The password reset link is invalid or has expired.',
+    'organization_required' => 'Select an organization (X-Organization-Id header).',
 ];
