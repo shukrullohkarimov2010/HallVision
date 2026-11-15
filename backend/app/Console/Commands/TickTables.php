@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Table;
 use App\Models\TableRoi;
 use App\Models\Venue;
+use App\Services\Notifications\RuleEngine;
 use App\Services\Tables\ObservationProcessor;
 use App\Services\Tables\TableStateMachine;
 use App\Services\Tables\VenueThresholds;
@@ -26,7 +27,7 @@ class TickTables extends Command
 
     protected $description = 'Evaluate timers and silence of active tables';
 
-    public function handle(ObservationProcessor $processor, TableStateMachine $fsm): int
+    public function handle(ObservationProcessor $processor, TableStateMachine $fsm, RuleEngine $rules): int
     {
         $lock = Cache::lock('tables:tick', 20);
         if (! $lock->get()) {
@@ -35,6 +36,8 @@ class TickTables extends Command
 
         try {
             [$visited, $changed] = Tenant::withoutScope(fn () => $this->tickBatch($processor, $fsm, CarbonImmutable::now()));
+            // Repeats, escalations, cleaning SLA and camera alerts run on the same clock (docs/06 section 2).
+            $rules->tick(CarbonImmutable::now());
             $this->info("visited={$visited} changed={$changed}");
         } finally {
             $lock->release();

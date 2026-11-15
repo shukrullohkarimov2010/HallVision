@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Services\Edge\DeviceActivation;
+use App\Services\Notifications\Channels\FcmChannel;
+use App\Services\Notifications\Channels\StubChannel;
+use App\Services\Notifications\Channels\WebPushChannel;
 use App\Support\CurrentOrganization;
 use App\Support\PermissionMatrix;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -21,6 +24,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentOrganization::class);
+
+        // Notification channels by type (docs/06 section 4.4); tests swap them for fakes.
+        $this->app->bind('notifications.channel.fcm', FcmChannel::class);
+        $this->app->bind('notifications.channel.webpush', WebPushChannel::class);
+        foreach (['screen', 'telegram', 'sms', 'email'] as $stub) {
+            $this->app->bind("notifications.channel.$stub", StubChannel::class);
+        }
     }
 
     /**

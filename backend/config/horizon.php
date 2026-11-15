@@ -200,7 +200,7 @@ return [
         'supervisor-1' => [
             'connection' => 'redis',
             // broadcasts first: a table change must reach the hall screen within seconds (docs/03 section 11)
-            'queue' => ['broadcasts', 'observations', 'default'],
+            'queue' => ['broadcasts', 'notifications', 'observations', 'default'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1,

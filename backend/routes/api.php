@@ -14,7 +14,9 @@ use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\HallController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvitationController;
+use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\PushTokenController;
 use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\TableActionController;
 use App\Http\Controllers\Api\V1\TableController;
@@ -50,6 +52,12 @@ Route::prefix('v1')->group(function () {
         Route::post('two-factor/enable', [TwoFactorController::class, 'enable']);
         Route::post('two-factor/confirm', [TwoFactorController::class, 'confirm']);
         Route::delete('two-factor', [TwoFactorController::class, 'disable']);
+    });
+
+    // Push tokens belong to the user, not to an organization (docs/03 section 5).
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+        Route::post('devices/push-token', [PushTokenController::class, 'store']);
+        Route::delete('devices/push-token', [PushTokenController::class, 'destroy']);
     });
 
     // Tenant endpoints: the current organization is resolved by the `org` middleware before route binding.
@@ -90,6 +98,10 @@ Route::prefix('v1')->group(function () {
         Route::post('tables/{table}/service-started', [TableActionController::class, 'serviceStarted']);
         Route::post('tables/{table}/cleaned', [TableActionController::class, 'cleaned']);
         Route::post('tables/{table}/feedback', [TableActionController::class, 'feedback']);
+
+        Route::get('venues/{venue}/notification-rules', [NotificationRuleController::class, 'index']);
+        Route::post('venues/{venue}/notification-rules', [NotificationRuleController::class, 'store']);
+        Route::apiResource('notification-rules', NotificationRuleController::class)->only(['show', 'update', 'destroy']);
 
         Route::get('venues/{venue}/shifts', [ShiftController::class, 'index']);
         Route::post('venues/{venue}/shifts/start', [ShiftController::class, 'start']);

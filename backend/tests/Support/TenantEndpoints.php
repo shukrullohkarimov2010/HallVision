@@ -6,6 +6,7 @@ use App\Models\Camera;
 use App\Models\Clip;
 use App\Models\EdgeDevice;
 use App\Models\Membership;
+use App\Models\NotificationRule;
 use App\Models\Organization;
 use App\Models\Shift;
 use App\Models\Table;
@@ -97,7 +98,13 @@ final class TenantEndpoints
         ['method' => 'POST', 'uri' => 'venues/{venue}/shifts/start'],
         ['method' => 'POST', 'uri' => 'shifts/{shift}/end'],
         ['method' => 'PUT', 'uri' => 'shifts/{shift}/assignments', 'body' => []],
-        // Append new endpoints below as they are added (T22+).
+        // T22: notification rules
+        ['method' => 'GET', 'uri' => 'venues/{venue}/notification-rules'],
+        ['method' => 'POST', 'uri' => 'venues/{venue}/notification-rules', 'body' => ['type' => 'long_stay']],
+        ['method' => 'GET', 'uri' => 'notification-rules/{notification_rule}'],
+        ['method' => 'PATCH', 'uri' => 'notification-rules/{notification_rule}', 'body' => ['is_active' => false]],
+        ['method' => 'DELETE', 'uri' => 'notification-rules/{notification_rule}'],
+        // Append new endpoints below as they are added (T23+).
     ];
 
     /**
@@ -115,7 +122,7 @@ final class TenantEndpoints
         $camera = Camera::factory()->create(['edge_device_id' => $device->id]);
         $member = Membership::factory()->create(['organization_id' => $org->id, 'role' => 'waiter', 'venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => $camera->id, 'shift' => Shift::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'user_id' => $member->user_id, 'started_at' => now()])->id, 'clip' => Clip::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'camera_id' => $camera->id, 'storage_path' => 'clips/x.mp4', 'duration_sec' => 20, 'faces_blurred' => true, 'status' => 'ready', 'expires_at' => now()->addDay()])->id];
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => $camera->id, 'notification_rule' => NotificationRule::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'type' => 'wait_exceeded', 'recipient_roles' => ['waiter'], 'escalate_roles' => ['manager']])->id, 'shift' => Shift::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'user_id' => $member->user_id, 'started_at' => now()])->id, 'clip' => Clip::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'camera_id' => $camera->id, 'storage_path' => 'clips/x.mp4', 'duration_sec' => 20, 'faces_blurred' => true, 'status' => 'ready', 'expires_at' => now()->addDay()])->id];
     }
 
     /** @param  array<string, int>  $ids */

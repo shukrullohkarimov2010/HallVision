@@ -122,7 +122,7 @@ final class DeviceHealth
         $event = $this->event($camera, $type, $camera->id, $now, [
             'camera_id' => $camera->id, 'name' => $camera->name, 'device_id' => $camera->edge_device_id, 'was' => $was->value,
         ]);
-        $device = EdgeDevice::query()->find($camera->edge_device_id);
+        $device = Tenant::withoutScope(fn () => EdgeDevice::query()->find($camera->edge_device_id)); // callers may have no tenant
         if ($dispatch && $device !== null) {
             $this->raise($device, $event->id);
         }
@@ -203,7 +203,7 @@ final class DeviceHealth
     /** Tells listeners about a committed liveness change. */
     public function raise(EdgeDevice $device, int $eventId): void
     {
-        $event = TableEvent::query()->find($eventId);
+        $event = Tenant::withoutScope(fn () => TableEvent::query()->find($eventId));
         if ($event !== null) {
             EdgeHealthChanged::dispatch($device->organization_id, $device->venue_id, $event->type->value, $eventId, $device->id);
         }

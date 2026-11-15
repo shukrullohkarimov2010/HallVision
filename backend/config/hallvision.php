@@ -30,6 +30,16 @@ return [
         'nms' => 0.5,
     ],
 
+    // Push channels (docs/06 section 4.4). Empty values: the channel is skipped and the row is marked suppressed.
+    'notifications' => [
+        'fcm_credentials' => env('FIREBASE_CREDENTIALS'),
+        'vapid' => [
+            'public_key' => env('VAPID_PUBLIC_KEY'),
+            'private_key' => env('VAPID_PRIVATE_KEY'),
+            'subject' => env('VAPID_SUBJECT'),
+        ],
+    ],
+
     // Interface languages: ru (default), tg (Tajik), en.
     'default_locale' => env('DEFAULT_LOCALE', 'ru'),
 ];
