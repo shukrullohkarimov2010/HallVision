@@ -1,0 +1,21 @@
+# Edge device stack. Activate once:   docker compose -f docker-compose.edge.yml run --rm hv-edge activate --code <CODE>
+# Then start:                         docker compose -f docker-compose.edge.yml up -d
+services:
+  hv-edge:
+    image: ${HV_EDGE_IMAGE:-hallvision/edge:1.0.0}
+    container_name: hv-edge
+    restart: unless-stopped
+    env_file: /etc/hallvision/edge.env
+    environment:
+      HV_DATA_DIR: /var/lib/hallvision
+    volumes:
+      - /var/lib/hallvision:/var/lib/hallvision
+    # GPU (NVIDIA Container Toolkit): uncomment and set HV_ONNX_PROVIDERS=CUDAExecutionProvider,CPUExecutionProvider
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - {driver: nvidia, count: 1, capabilities: [gpu]}
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "3"}

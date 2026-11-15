@@ -1,0 +1,25 @@
+# systemd unit for a bare-metal install (pip install into /opt/hallvision/venv).
+# The Docker install (install.sh) does not need it. Install: cp hv-edge.service /etc/systemd/system/
+[Unit]
+Description=HallVision edge agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hallvision
+Group=hallvision
+EnvironmentFile=/etc/hallvision/edge.env
+Environment=HV_DATA_DIR=/var/lib/hallvision
+StateDirectory=hallvision
+ExecStart=/opt/hallvision/venv/bin/hv-edge run
+Restart=always
+RestartSec=5
+# SIGTERM: the agent flushes the outbox for up to 5 s, then exits
+TimeoutStopSec=20
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

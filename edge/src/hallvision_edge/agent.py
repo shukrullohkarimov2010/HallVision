@@ -15,6 +15,7 @@ from typing import Any
 import structlog
 
 from . import __version__, metrics
+from .adaptive import AdaptiveFps
 from .api_client import ApiClient, DeviceRejected
 from .capture import CaptureWorker, FrameRing, FrameSource, make_source
 from .clips import (
@@ -84,7 +85,10 @@ class Agent:
         self._pool: ThreadPoolExecutor | None = (
             ThreadPoolExecutor(max_workers=4, thread_name_prefix="command") if threaded else None
         )
-        self.inference = InferenceWorker(None, self.outbox, clock=self.clock)
+        self.adaptive = AdaptiveFps(self._apply_fps, settings.max_process_fps_total, self.clock)
+        self.inference = InferenceWorker(
+            None, self.outbox, clock=self.clock, on_latency=self.adaptive.observe
+        )
         self.sender = OutboxSender(self.outbox, api, clock=self.clock, on_fatal=self.on_fatal)
         self.commands = CommandExecutor(self)
         self.clips = ClipService(
@@ -99,7 +103,7 @@ class Agent:
     # --- lifecycle -------------------------------------------------------------------------------
     def start(self) -> None:
         """Start from the cached config (works offline); threads only when `threaded`."""
-        cached, etag = self.state.load_config()
+        cached, etag = self.state.load_config() if self.config is None else (None, None)
         if cached is not None:
             self.apply_config(cached, etag)
         if self.threaded:
@@ -181,6 +185,7 @@ class Agent:
                 else:
                     self._update_camera(rt, cam)
             self.inference.set_cameras([(rt.capture, rt.processor) for rt in self.cameras.values()])
+            self.adaptive.set_cameras({i: rt.config.fps_target for i, rt in self.cameras.items()})
         log.info("config_applied", config_version=config.config_version, cameras=len(wanted))
 
     def _add_camera(self, cam: CameraConfig) -> None:
@@ -240,6 +245,15 @@ class Agent:
         self.state.save_config(response.body, response.etag)
         self.apply_config(config, response.etag)
         return True
+
+    def _apply_fps(self, camera_id: int, fps: int) -> None:
+        rt = self.cameras.get(camera_id)
+        if rt is not None:
+            rt.capture.set_fps(fps)
+            rt.processor.set_fps(fps)
+
+    def adapt_fps(self) -> bool:
+        return self.adaptive.evaluate()
 
     def open_source(self, camera: CameraConfig) -> FrameSource:
         """A new, unopened source for `camera` (used by test_camera and calibration)."""

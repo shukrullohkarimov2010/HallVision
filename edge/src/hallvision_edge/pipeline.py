@@ -76,6 +76,7 @@ class CameraProcessor:
         )
         self.flow = flow_factory(camera, camera.fps_target) if flow_factory else None
         self._pending_flow: list[dict[str, Any]] = []
+        self.sample_hook: Callable[[int, RoiSample], None] | None = None  # calibration
 
     def reconfigure(
         self, camera: CameraConfig, settings: VenueSettings, conf_person: float
@@ -133,6 +134,8 @@ class CameraProcessor:
                 conf=sum(t.conf for t in in_roi) / len(in_roi) if in_roi else 1.0,
             )
             self.emitter.add(roi.table_id, sample)
+            if self.sample_hook is not None:
+                self.sample_hook(roi.table_id, sample)
         flow, self._pending_flow = self._pending_flow, []
         if self.flow is not None:
             flow.extend(self.flow.update(frame.ts, tracks))

@@ -1,4 +1,4 @@
-"""`hv-edge` command line: run | activate | calibrate | selftest (implemented in later tasks)."""
+"""`hv-edge` command line: run | activate | calibrate | selftest | logs."""
 
 from __future__ import annotations
 
@@ -27,9 +27,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     activate = sub.add_parser("activate", help="activate this device with a one-time code")
     activate.add_argument("--code", required=True, help="8-character activation code")
-    calibrate = sub.add_parser("calibrate", help="evaluate ROI quality on a recorded video")
-    calibrate.add_argument("--video", required=True)
-    sub.add_parser("selftest", help="check camera, model, API and clock")
+    calibrate = sub.add_parser("calibrate", help="report ROI quality of a camera")
+    calibrate.add_argument("--camera", type=int, required=True, help="camera id from the cabinet")
+    calibrate.add_argument("--seconds", type=float, default=60.0)
+    calibrate.add_argument("--video", help="analyse this recorded file instead of the live camera")
+    sub.add_parser("selftest", help="check API, model, every camera, disk and clock")
+    logs = sub.add_parser("logs", help="show the agent log")
+    logs.add_argument("--tail", action="store_true", help="last lines only")
+    logs.add_argument("-n", type=int, default=100, help="number of lines with --tail")
     return parser
 
 
@@ -63,6 +68,84 @@ def cmd_activate(settings: Settings, code: str) -> int:
         )
     )
     print(f"device {data['device_id']} activated; start the agent with `hv-edge run`")
+    return 0
+
+
+def _api_and_store(settings: Settings) -> tuple[ApiClient | None, StateStore]:
+    store = StateStore(settings.data_dir)
+    device = store.load_device()
+    return (make_api(settings, device.device_token) if device else None), store
+
+
+def cmd_selftest(settings: Settings) -> int:
+    from .capture import make_source
+    from .detect import ModelStore, load_detector
+    from .selftest import has_failures, load_config, render, run_selftest
+
+    api, store = _api_and_store(settings)
+    config, api_check = load_config(api, store)
+    models = ModelStore(settings.data_dir / "models")
+    checks = run_selftest(
+        config,
+        api_check,
+        settings.data_dir,
+        lambda spec: load_detector(spec, models, settings.providers),
+        make_source,
+    )
+    if api is not None:
+        api.close()
+    print(render(checks))
+    return 1 if has_failures(checks) else 0
+
+
+def cmd_calibrate(settings: Settings, camera_id: int, seconds: float, video: str | None) -> int:
+    from .calibrate import run_calibration
+    from .capture import FileSource, FrameSource, make_source
+    from .detect import ModelStore, load_detector
+    from .selftest import load_config
+
+    api, store = _api_and_store(settings)
+    config, api_check = load_config(api, store)
+    if api is not None:
+        api.close()
+    camera = config.camera(camera_id) if config is not None else None
+    if config is None or camera is None:
+        print(f"camera {camera_id} is not in the config ({api_check.detail})", file=sys.stderr)
+        return 1
+    detector, reason = load_detector(
+        config.model.detector, ModelStore(settings.data_dir / "models"), settings.providers
+    )
+    if detector is None:
+        print(f"model is not available: {reason}", file=sys.stderr)
+        return 1
+    source: FrameSource
+    source_fps: float | None = None
+    if video:
+        file_source = FileSource(video, loop=False, speed=1000.0)
+        file_source.open()
+        source_fps = file_source.source_fps
+        file_source.close()
+        source = file_source
+    else:
+        source = make_source(camera)
+    report = run_calibration(
+        camera, config.settings, detector, source, seconds, source_fps=source_fps
+    )
+    print(report.render())
+    return 0 if report.frames > 0 else 1
+
+
+def cmd_logs(settings: Settings, tail: bool, lines: int) -> int:
+    path = settings.data_dir / "logs" / "edge.log"
+    if not path.is_file():
+        print(
+            f"no log file at {path}; under Docker use `docker logs hv-edge`, under systemd "
+            "`journalctl -u hv-edge -f`",
+            file=sys.stderr,
+        )
+        return 1
+    text = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    print(chr(10).join(text[-lines:] if tail else text))
     return 0
 
 
@@ -119,7 +202,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 0
     settings = load_settings()
-    configure_logging(settings.log_level)
+    log_file = settings.data_dir / "logs" / "edge.log" if args.command == "run" else None
+    configure_logging(settings.log_level, log_file)
+    if args.command == "selftest":
+        return cmd_selftest(settings)
+    if args.command == "calibrate":
+        return cmd_calibrate(settings, args.camera, args.seconds, args.video)
+    if args.command == "logs":
+        return cmd_logs(settings, args.tail, args.n)
     if args.command == "run":
         return cmd_run(settings, args.speed if args.dev else 1.0)
     if args.command == "activate":

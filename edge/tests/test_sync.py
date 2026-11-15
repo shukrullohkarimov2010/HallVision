@@ -412,3 +412,58 @@ def test_cli_run_requires_activation_and_stops_on_rejection(
     monkeypatch.setattr("hallvision_edge.cli.make_api", lambda settings, token: api.client(token))
     assert main(["run"]) == 1
     assert "invalid or revoked" in capsys.readouterr().err
+
+
+def test_threaded_agent_end_to_end(tmp_path: Path) -> None:
+    """Real threads and the system clock: video -> detector -> outbox -> POST /observations."""
+    import time
+
+    from hallvision_edge.clock import SystemClock
+    from synth import GREEN, draw_box
+
+    clock = SystemClock()
+
+    def person(t: float, img: Any) -> None:
+        draw_box(img, (0.15, 0.3, 0.28, 0.7), GREEN)
+
+    video = make_video(tmp_path / "hall.mp4", seconds=2, fps=6, painter=person)
+    api = FakeApi(clock)
+    state: dict[str, Any] = {"version": 1, "body": lambda v: config_body(v, video)}
+    api.on("GET", "/config", config_handler(state))
+    api.on("GET", "/commands", lambda r: ok([]))
+    api.on("POST", "/heartbeat", lambda r: ok({"config_version": 1, "commands_pending": 0}))
+    api.on("POST", "/observations", lambda r: ok({"accepted": 1, "duplicates": 0, "rejected": []}))
+    api.on("POST", "/flow", lambda r: ok({"accepted": 1}))
+    settings = Settings(data_dir=tmp_path / "data", api_url="http://api.test")
+    agent = Agent(
+        settings,
+        api.client(),
+        clock,
+        source_factory=lambda cam: FileSource(cam.file_path or "", loop=True, speed=4.0),
+        detector_loader=lambda spec: (FakeDetector.color_markers(), None),
+        blurrer_loader=lambda d: None,
+    )
+    agent.sync_config()
+    agent.start()
+    worker = SyncWorker(agent, poll_interval_sec=0.2, heartbeat_interval_sec=0.5, tick_sec=0.1)
+    worker.start()
+    try:
+        deadline = time.monotonic() + 15
+
+        def sent() -> list[dict[str, Any]]:
+            return [i for r in api.calls("POST", "/observations") for i in body(r)["items"]]
+
+        while time.monotonic() < deadline and not (
+            any(i["people_count"] == 1 for i in sent()) and api.calls("POST", "/heartbeat")
+        ):
+            time.sleep(0.1)
+        items = sent()
+        assert items, "no observations reached the API"
+        item = next(i for i in items if i["people_count"] == 1)
+        assert item["camera_id"] == 11 and item["table_id"] == 12
+        hb = body(api.calls("POST", "/heartbeat")[0])
+        assert hb["cameras"][0]["id"] == 11
+    finally:
+        agent.stop()
+        worker.join(timeout=3)
+    assert not worker.is_alive()

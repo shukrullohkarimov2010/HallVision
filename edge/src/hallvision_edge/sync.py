@@ -16,6 +16,7 @@ log = structlog.get_logger(__name__)
 
 CONFIG_EVERY_SEC = 30.0
 DETECTOR_RETRY_SEC = 300.0
+ADAPTIVE_EVERY_SEC = 10.0
 
 
 @dataclass
@@ -45,6 +46,7 @@ class SyncWorker(threading.Thread):
             _Task("config", config_interval_sec, self._poll_config, now),
             _Task("commands", poll_interval_sec, self._poll_commands, now),
             _Task("heartbeat", heartbeat_interval_sec, self._heartbeat, now),
+            _Task("adaptive", ADAPTIVE_EVERY_SEC, self._adapt, now + ADAPTIVE_EVERY_SEC),
             _Task("detector", DETECTOR_RETRY_SEC, self._retry_detector, now + DETECTOR_RETRY_SEC),
         ]
 
@@ -95,6 +97,9 @@ class SyncWorker(threading.Thread):
         pending = answer.get("commands_pending")
         if isinstance(pending, int) and pending > 0:
             self._due_now("commands")
+
+    def _adapt(self) -> None:
+        self.agent.adapt_fps()
 
     def _retry_detector(self) -> None:
         if self.agent.detector is None and self.agent.config is not None:
