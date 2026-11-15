@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorController;
 use App\Http\Controllers\Api\V1\CameraController;
 use App\Http\Controllers\Api\V1\CameraGeometryController;
+use App\Http\Controllers\Api\V1\ClipController;
 use App\Http\Controllers\Api\V1\EdgeDeviceController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\HallController;
@@ -73,6 +74,12 @@ Route::prefix('v1')->group(function () {
         Route::get('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'index']);
         Route::post('venues/{venue}/edge-devices', [EdgeDeviceController::class, 'store']);
         Route::apiResource('edge-devices', EdgeDeviceController::class)->only(['show', 'update', 'destroy']);
+
+        Route::middleware('plan.feature:clips')->group(function () {
+            Route::get('venues/{venue}/clips', [ClipController::class, 'index']);
+            Route::get('clips/{clip}', [ClipController::class, 'show']);
+            Route::delete('clips/{clip}', [ClipController::class, 'destroy']);
+        });
 
         Route::get('venues/{venue}/hall-state', [HallController::class, 'state']);
         Route::get('venues/{venue}/events', [EventController::class, 'events']);

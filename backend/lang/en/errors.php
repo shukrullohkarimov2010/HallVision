@@ -24,4 +24,9 @@ return [
     'snapshot_invalid' => 'The snapshot must be a JPEG of at most 500 KB.',
     'result_too_large' => 'The result is too large (16 KB at most).',
     'table_action_not_applicable' => 'The action does not apply to the current status of the table.',
+    'clips_disabled' => 'Clips are disabled for this venue.',
+    'clip_missing' => 'The clip file has not been uploaded yet.',
+    'clip_invalid' => 'The clip must be an MP4 file of a reasonable size.',
+    'event_unknown' => 'The event was not found.',
+    'clip_not_ready' => 'The clip is not ready yet.',
 ];

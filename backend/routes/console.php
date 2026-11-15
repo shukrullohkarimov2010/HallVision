@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 Schedule::command('subscriptions:check')->daily();
 Schedule::command('devices:check-offline')->everyMinute()->withoutOverlapping();
 Schedule::command('tables:tick')->everyFiveSeconds()->withoutOverlapping(1);
+Schedule::command('clips:purge')->hourly()->withoutOverlapping();

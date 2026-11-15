@@ -13,6 +13,12 @@ class Clip extends Model
 
     protected $table = 'clips';
 
+    /** `deleted_at` is set by DELETE /clips/{id} and by clips:purge; such clips vanish from every query. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('not_deleted', fn ($builder) => $builder->whereNull('clips.deleted_at'));
+    }
+
     protected $guarded = ['id'];
 
     /** @var array<string, string> */

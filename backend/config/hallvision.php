@@ -14,6 +14,11 @@ return [
     'snapshot_upload_ttl' => 900,   // seconds a pre-signed PUT lives
     'snapshot_max_bytes' => 512000, // 500 KB (docs/03 section 10)
 
+    // Clips (docs/03): pre-signed PUT for the agent, pre-signed GET for people, size cap of one clip.
+    'clip_upload_ttl' => 900,
+    'clip_url_ttl' => 300,
+    'clip_max_bytes' => 104857600, // 100 MB
+
     // Detector model handed to edge agents in GET /edge/v1/config (docs/03 section 10).
     'edge_model' => [
         'name' => env('EDGE_MODEL_NAME', 'yolox-s'),

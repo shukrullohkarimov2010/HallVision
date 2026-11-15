@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Models\Camera;
+use App\Models\Clip;
 use App\Models\EdgeDevice;
 use App\Models\Membership;
 use App\Models\Organization;
@@ -86,7 +87,11 @@ final class TenantEndpoints
         ['method' => 'POST', 'uri' => 'tables/{table}/service-started'],
         ['method' => 'POST', 'uri' => 'tables/{table}/cleaned'],
         ['method' => 'POST', 'uri' => 'tables/{table}/feedback', 'body' => ['kind' => 'wrong_status', 'expected_status' => 'free']],
-        // Append new endpoints below as they are added (T18+).
+        // T19: clips
+        ['method' => 'GET', 'uri' => 'venues/{venue}/clips'],
+        ['method' => 'GET', 'uri' => 'clips/{clip}'],
+        ['method' => 'DELETE', 'uri' => 'clips/{clip}'],
+        // Append new endpoints below as they are added (T20+).
     ];
 
     /**
@@ -101,9 +106,10 @@ final class TenantEndpoints
         $zone = Zone::factory()->create(['venue_id' => $venue->id]);
 
         $device = EdgeDevice::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id]);
+        $camera = Camera::factory()->create(['edge_device_id' => $device->id]);
         $member = Membership::factory()->create(['organization_id' => $org->id, 'role' => 'waiter', 'venue_id' => $venue->id]);
 
-        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => Camera::factory()->create(['edge_device_id' => $device->id])->id];
+        return ['venue' => $venue->id, 'table' => $table->id, 'zone' => $zone->id, 'membership' => $member->id, 'edge_device' => $device->id, 'camera' => $camera->id, 'clip' => Clip::create(['organization_id' => $org->id, 'venue_id' => $venue->id, 'camera_id' => $camera->id, 'storage_path' => 'clips/x.mp4', 'duration_sec' => 20, 'faces_blurred' => true, 'status' => 'ready', 'expires_at' => now()->addDay()])->id];
     }
 
     /** @param  array<string, int>  $ids */

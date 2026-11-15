@@ -7,8 +7,10 @@ use App\Enums\CommandType;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Models\Camera;
+use App\Models\Clip;
 use App\Models\EdgeCommand;
 use App\Models\EdgeDevice;
+use App\Models\TableEvent;
 use App\Services\Edge\DeviceHealth;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -108,6 +110,11 @@ class CommandController extends Controller
      */
     private function applyTestResult(EdgeCommand $cmd, EdgeDevice $device): void
     {
+        if ($cmd->type === CommandType::CaptureClip && $cmd->status === 'failed') {
+            $this->failClip($cmd);
+
+            return;
+        }
         if ($cmd->type !== CommandType::TestCamera) {
             return;
         }
@@ -123,5 +130,15 @@ class CommandController extends Controller
             $camera->forceFill(['resolution_w' => $w, 'resolution_h' => $h])->save();
         }
         $this->health->setCameraStatus($camera, $online ? CameraStatus::Online : CameraStatus::Offline, $online ? CarbonImmutable::now() : null);
+    }
+
+    /** The agent could not record the clip: the reserved clip (if any) becomes `failed` and is purged later. */
+    private function failClip(EdgeCommand $cmd): void
+    {
+        $event = TableEvent::query()->where('uuid', (string) ($cmd->payload['event_uuid'] ?? ''))->first();
+        if ($event === null) {
+            return;
+        }
+        Clip::query()->where('event_id', $event->id)->where('status', 'pending')->update(['status' => 'failed']);
     }
 }
