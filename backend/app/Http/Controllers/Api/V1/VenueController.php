@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Venues\VenueRequest;
 use App\Http\Resources\VenueResource;
+use App\Models\Organization;
 use App\Models\Venue;
 use App\Services\Audit;
+use App\Services\Billing\PlanLimits;
 use App\Services\Venues\VenueProvisioner;
+use App\Support\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,6 +36,7 @@ class VenueController extends Controller
     public function store(VenueRequest $request): JsonResponse
     {
         Gate::authorize('venue.create');
+        PlanLimits::check(Organization::query()->findOrFail(Tenant::id()), 'max_venues');
 
         $venue = $this->provisioner->create($request->validated());
         Audit::log('venue.created', $venue, null, $venue->only(['name', 'timezone']));

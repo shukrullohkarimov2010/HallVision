@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Venues\BulkLayoutRequest;
 use App\Http\Requests\Venues\TableRequest;
 use App\Http\Resources\TableResource;
+use App\Models\Organization;
 use App\Models\Table;
 use App\Models\Venue;
 use App\Services\Audit;
+use App\Services\Billing\PlanLimits;
 use App\Services\Edge\ConfigVersion;
 use App\Support\VenueDefaults;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +36,7 @@ class TableController extends Controller
     public function store(TableRequest $request, Venue $venue): JsonResponse
     {
         Gate::authorize('venue.tables', $venue);
+        PlanLimits::check(Organization::query()->findOrFail($venue->organization_id), 'max_tables');
 
         $table = $venue->tables()->create($request->validated() + [
             'organization_id' => $venue->organization_id,

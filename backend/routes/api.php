@@ -45,7 +45,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Tenant endpoints: the current organization is resolved by the `org` middleware before route binding.
-    Route::middleware(['auth:sanctum', 'throttle:api', 'org'])->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:api', 'org', 'org.active'])->group(function () {
         Route::get('organization', [OrganizationController::class, 'show']);
         Route::patch('organization', [OrganizationController::class, 'update']);
 

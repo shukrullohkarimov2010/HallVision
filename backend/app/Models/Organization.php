@@ -9,9 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property OrganizationStatus $status
+ * @property Carbon|null $trial_ends_at
+ * @property Carbon|null $suspended_at
  */
 class Organization extends Model
 {
@@ -26,8 +29,20 @@ class Organization extends Model
     protected $casts = [
         'settings' => 'array',
         'trial_ends_at' => 'datetime',
+        'suspended_at' => 'datetime',
         'status' => OrganizationStatus::class,
     ];
+
+    protected static function booted(): void
+    {
+        // The suspension start anchors the read-only window; it follows the status however the status is changed.
+        static::saving(function (self $org): void {
+            if (! $org->isDirty('status')) {
+                return;
+            }
+            $org->suspended_at = $org->status === OrganizationStatus::Suspended ? ($org->suspended_at ?? now()) : null;
+        });
+    }
 
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo

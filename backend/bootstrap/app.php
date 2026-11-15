@@ -2,6 +2,8 @@
 
 use App\Exceptions\ApiExceptionRenderer;
 use App\Http\Middleware\EnsureOrganization;
+use App\Http\Middleware\EnsureOrganizationActive;
+use App\Http\Middleware\EnsurePlanFeature;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,7 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [SetLocale::class]);
-        $middleware->alias(['org' => EnsureOrganization::class]);
+        $middleware->alias([
+            'org' => EnsureOrganization::class,
+            'org.active' => EnsureOrganizationActive::class,
+            'plan.feature' => EnsurePlanFeature::class,
+        ]);
         // The tenant must be known before route-model binding runs, otherwise every binding is a 404.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureOrganization::class);
     })
