@@ -16,6 +16,7 @@ from .classify.tableware import tableware_detections, tableware_in_roi
 from .clock import Clock, SystemClock
 from .config import CameraConfig, VenueSettings
 from .detect.base import PERSON, Detection, Detector
+from .flow import FlowAggregator
 from .mapping.geometry import anchor_point
 from .mapping.roi import area_polygons, assign_roi, build_rois, in_any_polygon
 from .observe.emitter import ObservationEmitter
@@ -30,6 +31,16 @@ class FlowSink(Protocol):
     """Receives tracks of every processed frame (FlowAggregator, T34)."""
 
     def update(self, ts: float, tracks: Sequence[Track]) -> list[dict[str, Any]]: ...
+
+    def tick(self, now: float) -> list[dict[str, Any]]: ...
+
+    def flush(self) -> list[dict[str, Any]]: ...
+
+    def set_fps(self, fps: int) -> None: ...
+
+
+def default_flow_factory(camera: CameraConfig, fps: int) -> FlowSink:
+    return FlowAggregator.from_camera(camera, fps)
 
 
 @dataclass
@@ -47,7 +58,7 @@ class CameraProcessor:
         camera: CameraConfig,
         settings: VenueSettings,
         conf_person: float = 0.35,
-        flow_factory: Callable[[CameraConfig, int], FlowSink | None] | None = None,
+        flow_factory: Callable[[CameraConfig, int], FlowSink | None] | None = default_flow_factory,
     ) -> None:
         self.camera = camera
         self.settings = settings
@@ -64,6 +75,7 @@ class CameraProcessor:
             settings.obs_heartbeat_sec,
         )
         self.flow = flow_factory(camera, camera.fps_target) if flow_factory else None
+        self._pending_flow: list[dict[str, Any]] = []
 
     def reconfigure(
         self, camera: CameraConfig, settings: VenueSettings, conf_person: float
@@ -80,10 +92,28 @@ class CameraProcessor:
             [r.table_id for r in self.rois], settings.smoothing_sec, settings.obs_heartbeat_sec
         )
         if geometry_changed and self._flow_factory is not None:
+            if self.flow is not None:
+                self._pending_flow.extend(self.flow.flush())
             self.flow = self._flow_factory(camera, self.tracker.fps)
 
     def set_fps(self, fps: int) -> None:
         self.tracker.set_fps(fps)
+        if self.flow is not None:
+            self.flow.set_fps(fps)
+
+    def tick(self, now: float) -> list[dict[str, Any]]:
+        """No frame arrived: still close finished flow buckets."""
+        out, self._pending_flow = self._pending_flow, []
+        if self.flow is not None:
+            out.extend(self.flow.tick(now))
+        return out
+
+    def flush(self) -> list[dict[str, Any]]:
+        """Shutdown: the partial flow bucket of the current minute."""
+        out, self._pending_flow = self._pending_flow, []
+        if self.flow is not None:
+            out.extend(self.flow.flush())
+        return out
 
     def process(self, frame: Frame, detections: Sequence[Detection]) -> FrameResult:
         persons = [d for d in detections if d.cls == PERSON and d.conf >= self.conf_person]
@@ -103,7 +133,9 @@ class CameraProcessor:
                 conf=sum(t.conf for t in in_roi) / len(in_roi) if in_roi else 1.0,
             )
             self.emitter.add(roi.table_id, sample)
-        flow = self.flow.update(frame.ts, tracks) if self.flow is not None else []
+        flow, self._pending_flow = self._pending_flow, []
+        if self.flow is not None:
+            flow.extend(self.flow.update(frame.ts, tracks))
         return FrameResult(self.emitter.collect(frame.ts), flow, tracks)
 
 
@@ -140,6 +172,7 @@ class InferenceWorker(threading.Thread):
         while not self._stop_event.is_set():
             try:
                 if not self.step():
+                    self.tick_idle()
                     self._clock.wait(self._stop_event, 0.02)
             except Exception as exc:  # one bad frame must not kill inference
                 log.error("inference_error", error=str(exc))
@@ -163,6 +196,25 @@ class InferenceWorker(threading.Thread):
             return True
         return False
 
+    def tick_idle(self) -> None:
+        """Without new frames flow buckets of a finished minute are still delivered."""
+        now = self._clock.time()
+        with self._lock:
+            cameras = list(self._cameras)
+        for _, processor in cameras:
+            self._store_flow(processor.tick(now))
+
+    def flush_flow(self) -> None:
+        """Shutdown: write the partial buckets of the current minute to the outbox."""
+        with self._lock:
+            cameras = list(self._cameras)
+        for _, processor in cameras:
+            self._store_flow(processor.flush())
+
+    def _store_flow(self, buckets: Sequence[dict[str, Any]]) -> None:
+        for bucket in buckets:
+            self.outbox.put("flow", bucket, uuid=flow_key(bucket))
+
     def process(self, capture: CaptureWorker, processor: CameraProcessor, frame: Frame) -> None:
         if self.detector is None:
             return  # degraded: no model, nothing to observe
@@ -176,8 +228,7 @@ class InferenceWorker(threading.Thread):
         self.frames_processed += 1
         if result.observations:
             self.outbox.put_many("observations", result.observations)
-        for bucket in result.flow:
-            self.outbox.put("flow", bucket, uuid=flow_key(bucket))
+        self._store_flow(result.flow)
 
 
 def flow_key(bucket: dict[str, Any]) -> str:
