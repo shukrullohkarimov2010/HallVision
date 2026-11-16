@@ -14,6 +14,7 @@ use App\Models\Table;
 use App\Models\TableSession;
 use App\Models\User;
 use App\Services\Forecast\ForecastClient;
+use App\Services\Forecast\VenueForecast;
 use App\Support\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
@@ -172,6 +173,19 @@ describe('ForecastClient (docs/06 section 6, docs/08 section 5)', function () {
         Cache::flush();
         fzFake(['ai.test/*' => Http::response('not json', 200)]);
         expect(app(ForecastClient::class)->tables($this->venue->fresh())->source)->toBe('php');
+    });
+
+    it('reads a cached forecast back from the database cache store (the store used outside tests)', function () {
+        config(['cache.default' => 'database']);
+        fzOccupy($this->fx, 'T01', 45);
+        Http::fake();
+
+        $first = app(ForecastClient::class)->tables($this->venue->fresh());
+        $cached = app(ForecastClient::class)->tables($this->venue->fresh());   // second call is served from the cache
+
+        expect($cached)->toBeInstanceOf(VenueForecast::class)
+            ->and($cached->predictedFreeAt($this->fx['tables']['T01']->id))->toBe($first->predictedFreeAt($this->fx['tables']['T01']->id));
+        ($this->hallState)()->assertOk();
     });
 
     it('caches the forecast of a venue for 30 seconds and drops it when a table changes', function () {

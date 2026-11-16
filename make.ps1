@@ -17,8 +17,9 @@ function TestWeb { if (Has "web/package.json") { Run web { npm run test } } else
 switch ($Target) {
     "init" {
         php infra/scripts/init.php
+        Svc start mysql
         & "$PSScriptRoot\infra\local\setup_db.ps1"
-        Svc start redis mailpit s3
+        Svc start mailpit s3
         Start-Sleep 3
         $ep = (Select-String .env -Pattern '^AWS_ENDPOINT=(.*)$').Matches[0].Groups[1].Value
         & "$env:HV_TOOLS\venv-moto\Scripts\python.exe" infra/local/create_bucket.py $ep hallvision

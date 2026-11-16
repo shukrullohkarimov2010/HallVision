@@ -142,6 +142,7 @@ class Simulator:
         self.table_ids: dict[str, int] = {}
         self.table_camera: dict[int, int] = {}
         self.entrance: tuple[int, int] | None = None  # (camera_id, area_id)
+        self.venue_id: int | None = None  # the demo device's venue, from its config
         self.sent = {"observations": 0, "rejected": 0, "flow": 0, "heartbeats": 0}
 
     # ---- setup -------------------------------------------------------------------------------------------------
@@ -150,6 +151,8 @@ class Simulator:
         res = self.client.get(f"{self.api}/api/edge/v1/config", headers=self.edge_headers)
         self._check(res)
         data = res.json()["data"]
+        if data.get("venue"):
+            self.venue_id = int(data["venue"]["id"])
         for camera in data["cameras"]:
             for roi in camera["rois"]:
                 self.table_camera.setdefault(int(roi["table_id"]), int(camera["id"]))
@@ -340,7 +343,7 @@ def main(argv: list[str] | None = None) -> int:
         sim.load_tables(
             args.login or scenario.get("login", "owner@demo.test"),
             args.password or scenario.get("password", "Password123!"),
-            int(scenario.get("venue_id", 1)),
+            int(scenario.get("venue_id") or sim.venue_id or 1),
         )
         horizon = args.duration or float(scenario.get("duration") or ((steps[-1].at if steps else 0) + 600))
         flow: list[tuple[float, int, int]] = []

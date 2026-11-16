@@ -242,7 +242,8 @@ describe('GET /clips/{id}', function () {
         $res = $this->getJson("/api/v1/clips/{$clip->id}", $owner + ['User-Agent' => 'HallVisionTest/1.0'])->assertOk()->assertJsonPath('data.expires_in', 300);
 
         parse_str((string) parse_url($res->json('data.url'), PHP_URL_QUERY), $q);
-        expect((int) $q['X-Amz-Expires'])->toBe(300)->and($res->json('data.url'))->toContain($clip->storage_path);
+        // the SDK subtracts its own time() from the expiry: a second may tick in between
+        expect((int) $q['X-Amz-Expires'])->toBeBetween(299, 300)->and($res->json('data.url'))->toContain($clip->storage_path);
         $log = ClipAccessLog::query()->where('clip_id', $clip->id)->get();
         expect($log)->toHaveCount(1)->and($log[0]->user_id)->toBe($user->id)->and($log[0]->ip)->toBe('127.0.0.1')->and($log[0]->user_agent)->toBe('HallVisionTest/1.0')
             ->and($log[0]->accessed_at->diffInSeconds(now(), true))->toBeLessThan(5);

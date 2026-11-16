@@ -441,7 +441,7 @@ describe('snapshot and test commands', function () {
 
         parse_str((string) parse_url($res->json('data.url'), PHP_URL_QUERY), $q);
         expect($res->json('data.url'))->toContain("snapshots/{$camera->organization_id}/{$camera->id}.jpg")
-            ->and((int) ($q['X-Amz-Expires'] ?? 0))->toBe(300);
+            ->and((int) ($q['X-Amz-Expires'] ?? 0))->toBeBetween(299, 300);   // the SDK subtracts its own time(): a second may tick in between
         $this->getJson("/api/v1/cameras/{$camera->id}", $h)->assertJsonPath('data.snapshot_url', fn ($url) => str_contains($url, 'X-Amz-Signature'));
     });
 

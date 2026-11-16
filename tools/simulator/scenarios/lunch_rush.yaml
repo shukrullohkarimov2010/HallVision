@@ -1,6 +1,5 @@
 # A busy lunch: the last hour is replayed 30x faster (about 2 minutes), then the hall lives in real time for
 # another 20 minutes. T02 waits too long, so an alert comes as soon as the replay has caught up.
-venue_id: 1
 device_token: hv_demo_token
 start_offset: 3600
 speed: 30
