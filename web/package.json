@@ -10,7 +10,7 @@
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit && tsc -p tsconfig.sw.json"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.2",

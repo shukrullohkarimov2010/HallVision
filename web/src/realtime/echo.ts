@@ -55,7 +55,7 @@ export function createTransport(): RealtimeTransport | null {
     wssPort: port,
     forceTLS: scheme === 'https',
     enabledTransports: ['ws', 'wss'],
-    authEndpoint: '/broadcasting/auth',
+    authEndpoint: `${import.meta.env.VITE_API_URL ?? ''}/broadcasting/auth`,
     auth: {
       headers: {
         get Authorization() {

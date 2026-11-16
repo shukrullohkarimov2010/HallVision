@@ -23,6 +23,7 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
+      testIgnore: /(waiter.*|pwa)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1360, height: 860 } },
     },
     {
@@ -30,13 +31,34 @@ export default defineConfig({
       testMatch: /waiter.*\.spec\.ts/,
       use: { ...devices['Pixel 7'], channel },
     },
+    {
+      // PWA installability is checked on the production build (the worker is not built in dev)
+      name: 'pwa',
+      testMatch: /pwa\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], channel, baseURL: 'http://127.0.0.1:4175' },
+    },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : {
-        command: 'npx vite --port 5174 --strictPort',
-        url: 'http://127.0.0.1:5174',
-        reuseExistingServer: !process.env.CI,
-        timeout: 60_000,
-      },
+    : [
+        {
+          command: 'npx vite --port 5174 --strictPort',
+          // a throw-away VAPID public key so the Web Push subscription path can be exercised
+          env: {
+            VITE_VAPID_PUBLIC_KEY:
+              'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
+          },
+          url: 'http://127.0.0.1:5174',
+          reuseExistingServer: !process.env.CI,
+          timeout: 60_000,
+        },
+        {
+          // production build served as-is: the service worker and manifest exist only there
+          command:
+            'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4175 --strictPort',
+          url: 'http://127.0.0.1:4175',
+          reuseExistingServer: !process.env.CI,
+          timeout: 180_000,
+        },
+      ],
 })

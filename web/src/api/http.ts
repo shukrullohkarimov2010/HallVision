@@ -6,7 +6,8 @@ export const TOKEN_KEY = 'hv_token'
 export const ORG_KEY = 'hv_org'
 
 export const http = axios.create({
-  baseURL: '/api/v1',
+  // the native shell has no same-origin backend: VITE_API_URL (e.g. https://app.example.kz) prefixes every call
+  baseURL: `${import.meta.env.VITE_API_URL ?? ''}/api/v1`,
   headers: { Accept: 'application/json' },
 })
 

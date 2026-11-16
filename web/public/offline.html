@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1220" />
+    <title>HallVision</title>
+    <style>
+      html {
+        background: #0b1220;
+        color: #e6ebf5;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+      }
+      main {
+        max-width: 340px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 16px 0 8px;
+      }
+      p {
+        color: #8592ab;
+        line-height: 1.5;
+        margin: 0 0 20px;
+      }
+      button {
+        height: 48px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 10px;
+        background: #f59e0b;
+        color: #0b1220;
+        font-size: 16px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg width="56" height="56" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="#17223a" />
+        <rect
+          x="10"
+          y="10"
+          width="12"
+          height="12"
+          rx="3.5"
+          fill="none"
+          stroke="#e6ebf5"
+          stroke-width="2"
+        />
+        <rect x="13" y="4.5" width="6" height="3" rx="1.5" fill="#f59e0b" />
+      </svg>
+      <h1>Нет связи / Пайвастшавӣ нест / No connection</h1>
+      <p>Проверьте интернет и обновите страницу. Действия, сделанные без связи, отправятся сами.</p>
+      <button type="button" onclick="location.reload()">Обновить / Навсозӣ / Reload</button>
+    </main>
+  </body>
+</html>

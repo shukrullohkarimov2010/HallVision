@@ -233,6 +233,139 @@
     "sessionSeated": "Seated at",
     "sessionGuests": "Guests"
   },
+  "dashboard": {
+    "subtitle": "The venue right now and today against a typical day",
+    "noVenuesTitle": "No venues yet",
+    "noVenuesText": "Add your first venue to see hall occupancy and guest waiting times.",
+    "addVenue": "Add venue",
+    "noDevicesText": "No devices are connected to this venue yet, so there is no camera data.",
+    "connectCameras": "Connect cameras",
+    "kpi": "Key metrics",
+    "occupied": "Tables occupied",
+    "waiting": "Waiting for a waiter",
+    "avgOccupancy": "Average occupancy today",
+    "peak": "peak {v}",
+    "avgWait": "Average wait today",
+    "exceeded": "over threshold: {n}",
+    "guestsIn": "Guests in today",
+    "queue": "Queue now",
+    "queueOff": "Queue is not tracked",
+    "chartTitle": "Occupancy by hour",
+    "chartHint": "Today against a typical day of the week from the venue history",
+    "today": "Today",
+    "typicalDay": "Typical day",
+    "nextFree": "Next free table",
+    "alerts": "Active alerts",
+    "noAlerts": "All quiet: no guests are waiting.",
+    "devices": "Devices"
+  },
+  "analytics": {
+    "sections": {
+      "occupancy": "Occupancy",
+      "waiting": "Waiting",
+      "turnover": "Turnover",
+      "flow": "Guest flow",
+      "waiters": "Waiters",
+      "forecast": "Forecast"
+    },
+    "range": {
+      "label": "Period",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "7d": "7 days",
+      "30d": "30 days",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To"
+    },
+    "granularity": {
+      "label": "Granularity",
+      "hour": "Hourly",
+      "day": "Daily",
+      "week": "Weekly"
+    },
+    "zone": {
+      "label": "Zone",
+      "all": "All zones"
+    },
+    "export": {
+      "button": "Export",
+      "title": "Export data",
+      "period": "Period: {from} – {to}",
+      "type": "Data",
+      "format": "Format",
+      "download": "Download",
+      "done": "File is ready",
+      "error": "Could not export the data. Please try again.",
+      "types": {
+        "occupancy": "Occupancy",
+        "waiting": "Waiting",
+        "turnover": "Turnover",
+        "events": "Events",
+        "sessions": "Table sessions"
+      }
+    },
+    "noData": "No data for this period",
+    "noDataHint": "Try another period or check that the venue cameras are online.",
+    "beyondHistory": "The period is beyond your plan history",
+    "beyondHistoryText": "Your plan keeps a limited number of days. Pick a shorter period or change the plan.",
+    "occupancy": {
+      "title": "Occupancy",
+      "chart": "Hall occupancy over time",
+      "avg": "Average occupancy",
+      "peak": "Peak occupancy",
+      "guestsMax": "Guests in the hall (max)",
+      "tables": "Tables occupied (max)",
+      "heatmap": "Weekday and hour",
+      "heatmapHint": "Average hall occupancy by weekday and hour; hover a cell to see the value."
+    },
+    "waiting": {
+      "avg": "Average wait",
+      "p50": "Median (p50)",
+      "p90": "p90",
+      "exceeded": "Over threshold",
+      "chart": "Waiting for a waiter over time",
+      "topTables": "Tables with the longest wait",
+      "reaction": "Waiter response",
+      "reactionHint": "Time from the alert to acceptance."
+    },
+    "turnover": {
+      "sessions": "Sessions",
+      "stay": "Average stay",
+      "cleaning": "Average cleaning",
+      "idle": "Average idle time",
+      "turns": "Turns per table",
+      "byTable": "Stay by table"
+    },
+    "flow": {
+      "inTotal": "Guests in",
+      "out": "Out",
+      "in": "In",
+      "queueAvg": "Queue, average",
+      "queueMax": "Queue, maximum",
+      "queueWait": "Queue wait",
+      "queueOff": "Queue is not tracked",
+      "chart": "Guests in and out",
+      "outUnknown": "Exits are not tracked: only entries are shown."
+    },
+    "waiters": {
+      "name": "Waiter",
+      "received": "Received",
+      "accepted": "Accepted",
+      "reaction": "Response",
+      "p90": "Response p90",
+      "served": "Served",
+      "false": "False alarms"
+    },
+    "forecast": {
+      "tables": "Occupied tables",
+      "noBusy": "No occupied tables right now.",
+      "freeAt": "Free at",
+      "left": "Left",
+      "nextHours": "Expected occupancy for 6 hours",
+      "expected": "Expected occupancy"
+    }
+  },
   "events": {
     "type": {
       "table.seated": "Guests seated",
@@ -399,7 +532,8 @@
     "table_locked": "The table is temporarily locked",
     "server_error": "Server error. Try again.",
     "not_implemented": "Not available yet",
-    "network": "No connection to the server"
+    "network": "No connection to the server",
+    "two_factor_setup": "Turn on two-factor authentication to continue."
   },
   "plan": {
     "title": "Available on another plan",
@@ -472,14 +606,148 @@
   },
   "waiter": {
     "notifications": "Notifications",
-    "shift": "Shift"
+    "shift": "Shift",
+    "tabs": {
+      "tables": "Tables",
+      "mine": "My tables",
+      "all": "All tables"
+    },
+    "actions": {
+      "serviceStarted": "I’m at the table",
+      "cleaned": "Cleared"
+    },
+    "pending": "Waiting to send",
+    "pendingCount": "queued: {n}",
+    "queued": "No connection. The action will be sent when the network is back.",
+    "stale": "The table status has already changed. Refreshing.",
+    "alreadyAnswered": "This alert was already answered on another device.",
+    "done": {
+      "serviceStarted": "Table {table}: you are on it",
+      "cleaned": "Table {table}: cleared"
+    },
+    "ack": {
+      "accepted": "You accepted the alert",
+      "on_my_way": "You are on your way",
+      "false_alarm": "Marked as a false alarm"
+    },
+    "ackShort": {
+      "accepted": "Accept",
+      "on_my_way": "On my way",
+      "false_alarm": "False"
+    },
+    "swipeHint": "Swipe the card left if the alert is false",
+    "resolved": "Closed",
+    "openTable": "Open table",
+    "tableAlerts": "Alerts for this table",
+    "shiftOn": "On shift",
+    "shiftOff": "Shift not started",
+    "offline": "No connection",
+    "sending": "Sending actions",
+    "update": "New version available",
+    "updateApply": "Update",
+    "noAssignments": "No assignments: all tables of the venue are shown.",
+    "noShiftHint": "Your shift has not started. Start it in the “Shift” tab to receive alerts.",
+    "emptyTitle": "No tables",
+    "emptyText": "Tables are not set up in this venue yet.",
+    "noAlertsTitle": "No alerts yet",
+    "noAlertsText": "When guests are waiting, the alert shows up here and as a notification.",
+    "allClear": "All quiet: no open alerts",
+    "earlier": "Earlier",
+    "endShift": "End shift",
+    "endShiftText": "You will stop receiving alerts.",
+    "startShift": "Start shift",
+    "startShiftText": "Alerts go only to waiters on shift.",
+    "kpiTitle": "My numbers",
+    "kpi": {
+      "accepted": "Alerts accepted",
+      "reaction": "Average reaction time",
+      "served": "Tables served",
+      "false": "False alarms"
+    },
+    "device": "This device",
+    "push": {
+      "title": "Turn on notifications",
+      "text": "You will know guests are waiting even when the app is closed. The browser will ask for permission.",
+      "enable": "Turn on",
+      "later": "Not now",
+      "refresh": "Refresh",
+      "enabled": "Notifications are on",
+      "denied": "Notifications are blocked in the browser settings.",
+      "noKey": "Push notifications are not configured on the server.",
+      "failed": "Could not turn on notifications. Try again.",
+      "state": {
+        "default": "Off on this device",
+        "granted": "On",
+        "denied": "Blocked in the browser",
+        "unsupported": "Not supported by this browser"
+      }
+    },
+    "sound": "Alert sound",
+    "soundHint": "Chime and vibration while the app is open",
+    "install": "Install the app",
+    "installHint": "Home-screen icon, no address bar",
+    "installAction": "Install",
+    "refresh": "Refresh"
   },
   "admin": {
     "organizations": "Organizations",
     "devices": "Devices",
     "stats": "Statistics",
     "impersonating": "You are signed in as {name}",
-    "stopImpersonation": "Back to my account"
+    "stopImpersonation": "Back to my account",
+    "impersonatingUntil": "until {time}",
+    "allStatuses": "All statuses",
+    "noPlan": "No plan",
+    "status": "Status",
+    "orgSubtitle": "All customers of the system",
+    "orgEmpty": "No organizations found",
+    "cols": {
+      "org": "Organization",
+      "plan": "Plan",
+      "members": "People",
+      "trial": "Trial ends",
+      "device": "Device",
+      "version": "Version",
+      "heartbeat": "Last heartbeat",
+      "temp": "Temp.",
+      "outbox": "Outbox"
+    },
+    "signInAs": "Sign in as",
+    "signInAsTitle": "Sign in to “{name}”",
+    "signInAsText": "The session lasts 30 minutes and is written to the organization audit log. You cannot sign in as a super admin.",
+    "userId": "User ID",
+    "userIdHint": "The owner is not in the list: enter the user ID.",
+    "userNotFound": "User not found",
+    "impersonateForbidden": "You cannot sign in as this user",
+    "devicesSubtitle": "Hall computers and their state",
+    "devicesEmpty": "No devices",
+    "org": "Org",
+    "config": "Config",
+    "clockSkew": "Clock skew",
+    "metric": {
+      "cpu_pct": "CPU",
+      "mem_pct": "Memory",
+      "temp_c": "Temperature",
+      "disk_free_gb": "Disk free",
+      "outbox_size": "Outbox",
+      "uptime_sec": "Uptime"
+    },
+    "commands": "Commands",
+    "command": {
+      "refresh_config": "Refresh config",
+      "upload_logs": "Upload logs",
+      "restart_camera": "Restart cameras",
+      "reboot": "Reboot agent",
+      "snapshot": "Snapshot",
+      "test_camera": "Test camera",
+      "capture_clip": "Capture clip"
+    },
+    "commandQueued": "Command “{type}” queued",
+    "statsSubtitle": "System state right now",
+    "onlineNow": "online now",
+    "events24h": "Events in 24 h",
+    "queues": "Queues",
+    "ip": "IP address"
   },
   "setup": {
     "title": "Venue setup",
@@ -868,5 +1136,98 @@
     "invoices": "Invoices",
     "invoicesEmptyTitle": "No invoices yet",
     "invoicesEmptyText": "Billing is manual for now. PDF invoices will appear here."
+  },
+  "ai": {
+    "title": "AI reports",
+    "subtitle": "What happened in the hall and what to do about it",
+    "generate": "Generate now",
+    "generateTitle": "New report",
+    "generateText": "The report is built from period aggregates, without video or personal data. Up to 5 reports per day.",
+    "periodType": "Period",
+    "period": {
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "weekLabel": "Week {from} – {to}",
+    "listEmpty": "No reports for this period yet.",
+    "template": "Template",
+    "emptyTitle": "No reports yet",
+    "emptyText": "The daily report appears in the morning, the weekly one on Mondays. You can also create one now.",
+    "highlights": "Highlights",
+    "problems": "Problems",
+    "recommendations": "Recommendations",
+    "generatedAt": "Created {when}",
+    "byModel": "Model: {model}",
+    "byTemplate": "Template report without a language model",
+    "disclaimer": "Conclusions use system figures only. Check them before acting.",
+    "generated": "Report ready",
+    "limit": "The limit of 5 reports per day is reached. Try later.",
+    "dayOf": "Day",
+    "weekOf": "Week start",
+    "weekHint": "The report covers the Monday to Sunday week"
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Who changed what in the organization",
+    "allActions": "All actions",
+    "action": {
+      "label": "Action",
+      "admin": {
+        "impersonate": "Support sign-in as a user"
+      },
+      "team": {
+        "role_changed": "Team member role changed",
+        "removed": "Team member removed"
+      },
+      "invitation": {
+        "created": "Invitation sent",
+        "accepted": "Invitation accepted"
+      },
+      "venue": {
+        "settings_updated": "Venue settings changed",
+        "privacy_updated": "Privacy settings changed",
+        "created": "Venue created",
+        "updated": "Venue updated",
+        "deleted": "Venue deleted"
+      },
+      "notification_rule": {
+        "created": "Notification rule created",
+        "updated": "Notification rule changed",
+        "deleted": "Notification rule deleted"
+      },
+      "shift": {
+        "started": "Shift started",
+        "ended": "Shift ended",
+        "assignments_updated": "Shift assignments changed"
+      },
+      "table": {
+        "status_changed": "Table status changed manually",
+        "layout_updated": "Floor plan changed"
+      },
+      "camera": {
+        "created": "Camera added",
+        "updated": "Camera changed",
+        "deleted": "Camera deleted",
+        "rois_updated": "Table markup changed"
+      },
+      "edge_device": {
+        "created": "Device added",
+        "deleted": "Device deleted"
+      },
+      "clip": {
+        "accessed": "Clip viewed",
+        "deleted": "Clip deleted"
+      },
+      "organization": {
+        "updated": "Organization changed"
+      }
+    },
+    "system": "System",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "noDetails": "No details.",
+    "emptyTitle": "No entries",
+    "emptyText": "Changes to settings, team and other data will show up here."
   }
 }
