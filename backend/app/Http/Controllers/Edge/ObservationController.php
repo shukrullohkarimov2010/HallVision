@@ -48,11 +48,11 @@ class ObservationController extends Controller
         ];
 
         $tableIds = collect($items)->map(fn ($i) => is_array($i) ? ($i['table_id'] ?? null) : null)->filter(fn ($v) => is_int($v) || ctype_digit((string) $v))->unique()->values();
-        $tables = Table::query()->where('venue_id', $device->venue_id)->whereIn('id', $tableIds)->get(['id', 'is_active'])->keyBy('id');
+        $tables = Table::query()->where('venue_id', $device->venue_id)->whereIn('id', $tableIds)->get(['id', 'is_active', 'fsm_state'])->keyBy('id');
         $cameraIds = Camera::query()->where('edge_device_id', $device->id)->pluck('id')->flip();
 
-        $keys = array_map(fn ($i) => is_array($i) && is_string($i['uuid'] ?? null) ? ProcessObservationsBatch::cacheKey($i['uuid']) : '', $items);
-        $known = Cache::many(array_values(array_filter($keys)));
+        // uuids already processed per table (the last TableFsmState::RECENT_UUIDS live in fsm_state, no cache needed)
+        $known = $tables->map(fn (Table $t) => array_flip((array) ($t->fsm_state['recent_uuids'] ?? [])));
 
         $accepted = [];
         $seen = [];
@@ -92,7 +92,7 @@ class ObservationController extends Controller
                 continue;
             }
 
-            if (isset($seen[$uuid]) || ($known[ProcessObservationsBatch::cacheKey($uuid)] ?? null) !== null) {
+            if (isset($seen[$uuid]) || isset($known[$table->id][$uuid])) {
                 $duplicates++;
 
                 continue;

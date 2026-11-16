@@ -45,6 +45,7 @@ final class ObservationProcessor
             foreach ($observations as $obs) {
                 $result = $this->fsm->apply($state, $obs, $th);
                 $state = $result->state;
+                $state->rememberUuid($obs->uuid); // a re-sent uuid is then answered as a duplicate
                 $result->dropped ? $stats['dropped']++ : $stats['applied']++;
 
                 yield [$result, $now->diffInSeconds($obs->occurredAt, true) <= self::LIVE_WINDOW_SECONDS];

@@ -45,6 +45,23 @@ final class TableFsmState
 
     public int $lateDropped = 0;
 
+    /** How many observation uuids a table remembers for idempotent re-sends (docs/03: same uuid -> no duplicate). */
+    public const RECENT_UUIDS = 128;
+
+    /** @var list<string> uuids of the latest observations applied or dropped, newest last */
+    public array $recentUuids = [];
+
+    public function rememberUuid(?string $uuid): void
+    {
+        if ($uuid === null || in_array($uuid, $this->recentUuids, true)) {
+            return;
+        }
+        $this->recentUuids[] = $uuid;
+        if (count($this->recentUuids) > self::RECENT_UUIDS) {
+            $this->recentUuids = array_slice($this->recentUuids, -self::RECENT_UUIDS);
+        }
+    }
+
     public function __clone()
     {
         if ($this->session !== null) {
@@ -84,6 +101,7 @@ final class TableFsmState
             'status_before_unknown' => $this->statusBeforeUnknown?->value,
             'acc' => $this->acc,
             'late_dropped' => $this->lateDropped,
+            'recent_uuids' => $this->recentUuids,
         ];
     }
 
@@ -105,6 +123,7 @@ final class TableFsmState
         $s->statusBeforeUnknown = isset($c['status_before_unknown']) ? TableStatus::tryFrom($c['status_before_unknown']) : null;
         $s->acc = $c['acc'] ?? null;
         $s->lateDropped = (int) ($c['late_dropped'] ?? 0);
+        $s->recentUuids = array_values(array_filter((array) ($c['recent_uuids'] ?? []), 'is_string'));
 
         return $s;
     }

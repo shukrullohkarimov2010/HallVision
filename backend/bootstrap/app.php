@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ApiExceptionRenderer;
+use App\Http\Controllers\MetricsController;
 use App\Http\Middleware\EdgeServerTime;
 use App\Http\Middleware\EnsureEdgeDevice;
 use App\Http\Middleware\EnsureOrganization;
@@ -24,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             // Edge API lives under its own prefix and auth guard (docs/03 section 10).
             Route::middleware('api')->prefix('api/edge/v1')->name('edge.')->group(base_path('routes/edge.php'));
+            // Prometheus scrape endpoint, Bearer METRICS_TOKEN (docs/01 section 9); no session, no tenant.
+            Route::get('metrics', MetricsController::class)->middleware('throttle:60,1')->name('metrics');
         },
     )
     // POST /broadcasting/auth with the Sanctum bearer token (docs/03 section 11).

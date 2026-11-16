@@ -1,0 +1,39 @@
+# Alert rules mirroring the load targets of docs/08 section 8.
+groups:
+  - name: hallvision
+    rules:
+      - alert: QueueBacklog
+        expr: max(hv_queue_size) > 1000
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Queue {{ $labels.queue }} holds more than 1000 jobs" }
+
+      - alert: QueueDelay
+        expr: max(hv_queue_oldest_job_age_seconds) > 2
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Oldest job in {{ $labels.queue }} waits more than 2 s" }
+
+      - alert: ObservationLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(hv_observation_latency_seconds_bucket[5m]))) > 3
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "p95 observation -> table state above 3 s" }
+
+      - alert: EdgeDevicesOffline
+        expr: hv_edge_devices{status="offline"} > 0
+        for: 10m
+        labels: { severity: info }
+        annotations: { summary: "{{ $value }} edge device(s) offline" }
+
+      - alert: NotificationFailures
+        expr: hv_notifications_failed_last_hour > 20
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "More than 20 failed notifications in the last hour" }
+
+      - alert: MetricsDown
+        expr: up{job="hallvision-backend"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Backend /metrics is not reachable" }

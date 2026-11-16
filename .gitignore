@@ -15,3 +15,12 @@ storage/logs/*.log
 
 # Generated demo media (tools/simulator/make_test_video.py)
 /data/
+
+# load-test fixture: device tokens and passwords (T50)
+/tools/load/fixture.json
+
+# production secrets and runtime data (docker-compose.prod.yml, T51)
+.env.prod
+/certs/
+/secrets/
+/backups/

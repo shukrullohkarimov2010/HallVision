@@ -4,11 +4,11 @@ namespace App\Jobs;
 
 use App\Services\Tables\Observation;
 use App\Services\Tables\ObservationProcessor;
+use App\Support\Metrics;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * Applies a validated batch of observations (docs/03 section 10): grouped by table, ordered by occurred_at, one
@@ -20,9 +20,6 @@ class ProcessObservationsBatch implements ShouldQueue
     use Dispatchable, Queueable;
 
     public const QUEUE = 'observations';
-
-    /** How long a processed uuid is remembered for duplicate detection (the edge outbox keeps data for 72 h). */
-    public const DEDUPE_TTL_HOURS = 80;
 
     public int $tries = 3;
 
@@ -56,16 +53,15 @@ class ProcessObservationsBatch implements ShouldQueue
                 $i['uuid'],
             ), $items);
 
+            // the processed uuids are remembered in the table's fsm_state, committed together with the new state
             $processor->processBatch((int) $tableId, $observations);
-
-            foreach ($items as $i) { // remembered only after the table committed
-                Cache::put(self::cacheKey($i['uuid']), 1, now()->addHours(self::DEDUPE_TTL_HOURS));
-            }
         }
-    }
 
-    public static function cacheKey(string $uuid): string
-    {
-        return 'obs:'.$uuid;
+        // Observation -> committed state latency for /metrics (docs/08 section 8 target: p95 <= 3 s).
+        $now = CarbonImmutable::now();
+        Metrics::observeObservationLatency(array_map(
+            fn (array $i) => $now->diffInMilliseconds(CarbonImmutable::parse($i['occurred_at'])->utc(), true) / 1000,
+            $this->items,
+        ));
     }
 }
