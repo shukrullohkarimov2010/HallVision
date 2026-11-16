@@ -15,6 +15,8 @@ export const http = axios.create({
 declare module 'axios' {
   interface AxiosRequestConfig {
     silent?: boolean
+    /** The caller renders 402 inline (e.g. the analytics history hint): no global plan modal. */
+    noPlanModal?: boolean
   }
 }
 
@@ -37,7 +39,7 @@ http.interceptors.response.use(
       localStorage.removeItem(TOKEN_KEY)
       emit('unauthenticated', undefined)
     } else if (err.status === 402) {
-      emit('plan-limit', err)
+      if (!config.noPlanModal) emit('plan-limit', err)
     } else if (!config.silent) {
       if (err.status === 403) emit('forbidden', err)
       else if (err.status === 429) emit('rate-limited', err)

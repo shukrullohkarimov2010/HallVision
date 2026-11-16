@@ -36,8 +36,21 @@ const BY_STATUS: Record<number, ApiErrorCode> = {
   501: 'not_implemented',
 }
 
+function isApiError(e: unknown): e is ApiError {
+  if (typeof e !== 'object' || e === null || isAxiosError(e)) return false
+  const o = e as Partial<ApiError>
+  return (
+    typeof o.status === 'number' &&
+    typeof o.code === 'string' &&
+    typeof o.message === 'string' &&
+    typeof o.details === 'object'
+  )
+}
+
 /** Normalizes anything thrown by axios (or elsewhere) to the API error envelope. */
 export function toApiError(e: unknown): ApiError {
+  // the response interceptor in http.ts already rejects with a normalized ApiError: pass it through
+  if (isApiError(e)) return e
   if (isAxiosError(e)) {
     if (!e.response) return { status: 0, code: 'network', message: e.message, details: {} }
     const status = e.response.status
