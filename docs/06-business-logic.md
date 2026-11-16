@@ -1,9 +1,9 @@
 # 06. Бизнес-логика (источник истины для алгоритмов)
 
 ## 1. Конечный автомат столов
-Реализация: чистый класс `App\Services\Tables\TableStateMachine` (без обращения к БД): `apply(TableFsmState $state, Observation $obs, VenueThresholds $t): TransitionResult` + `tick(TableFsmState $state, CarbonImmutable $now, VenueThresholds $t): TransitionResult`. `ObservationProcessor` загружает состояние (Postgres `tables` + Redis hash `org:{o}:table:{t}:fsm`), вызывает автомат, применяет результат в транзакции (обновление `tables`, `table_sessions`, `table_events`), после коммита — броадкаст и постановка задач уведомлений. Все переходы по одному столу сериализуются блокировкой `Cache::lock("fsm:{table_id}", 5)`.
+Реализация: чистый класс `App\Services\Tables\TableStateMachine` (без обращения к БД): `apply(TableFsmState $state, Observation $obs, VenueThresholds $t): TransitionResult` + `tick(TableFsmState $state, CarbonImmutable $now, VenueThresholds $t): TransitionResult`. `ObservationProcessor` загружает состояние (строка `tables` + JSON-колонка `tables.fsm_state`), вызывает автомат, применяет результат в транзакции (обновление `tables`, `table_sessions`, `table_events`), после коммита — броадкаст и постановка задач уведомлений. Все переходы по одному столу сериализуются блокировкой строки (`SELECT … FOR UPDATE` по `tables`).
 
-**Состояние FSM (Redis hash):** `presence_since` (начало непрерывного присутствия гостей), `empty_since` (начало непрерывного отсутствия), `staff_since`, `tableware_false_since`, `staff_seen_in_cleaning_at`, `last_obs_at`, `last_guest_seen_at`, `status_before_unknown`.
+**Состояние FSM (`tables.fsm_state`, JSON):** `presence_since` (начало непрерывного присутствия гостей), `empty_since` (начало непрерывного отсутствия), `staff_since`, `tableware_false_since`, `staff_seen_in_cleaning_at`, `last_obs_at`, `last_guest_seen_at`, `status_before_unknown`.
 **Гости** = `people_count − staff_count`. Присутствие: `guests ≥ 1`. Порог времени считается по `occurred_at` наблюдений (не по времени получения), поэтому реплей офлайн-буфера даёт тот же результат.
 
 **Пороги по умолчанию** (`venues.settings.thresholds`): `seat_confirm_sec=20`, `leave_confirm_sec=60`, `free_confirm_sec=30`, `serve_confirm_sec=3`, `wait_threshold_sec=300`, `cleaning_sla_sec=600`, `long_stay_sec=5400`, `unknown_after_sec=45`, `manual_hold_sec=120`.
@@ -36,7 +36,7 @@
 
 ## 2. Таймеры и планировщик
 - `EvaluateWaitTimer(table_id, session_id)` — delayed job на `seated_at + wait_threshold`; проверяет, что сессия открыта, `first_service_at` пуст и статус `seated` → переход №3. Дублирует `tables:tick` (страховка при потере job).
-- `tables:tick` каждые 5 с: проходит по столам со статусами `seated|waiting|serving|cleaning` и по таймерам Redis, вызывает `TableStateMachine::tick` (переходы №3, №9, №12, повторы и эскалации уведомлений §4). Выполняется батчем по заведениям, не более 500 столов за прогон; блокировка `Cache::lock('tables:tick', 20)`.
+- `tables:tick` каждые 5 с: проходит по столам со статусами `seated|waiting|serving|cleaning` и по таймерам из `tables.fsm_state`, вызывает `TableStateMachine::tick` (переходы №3, №9, №12, повторы и эскалации уведомлений §4). Выполняется батчем по заведениям, не более 500 столов за прогон; блокировка `Cache::lock('tables:tick', 20)`.
 - Таймеры для клиента вычисляются на фронте по `timer.started_at` (не через WS каждую секунду).
 
 ## 3. Сессия стола и метрики сессии

@@ -29,7 +29,7 @@ hallvision/
 ├─ docker-compose.yml
 ├─ .env.example
 ├─ docs/                  # этот пакет ТЗ + DECISIONS.md
-├─ backend/               # Laravel (API, Reverb, Horizon, очереди)
+├─ backend/               # Laravel (API, Reverb, очереди в БД)
 ├─ ai-service/            # FastAPI: прогнозы, ИИ-отчёты
 ├─ edge/                  # Python edge-агент
 ├─ web/                   # Vue 3 + TS (кабинет, hall-screen, waiter PWA, Capacitor)

@@ -20,14 +20,14 @@ HallVision — мультиарендный SaaS видеоаналитики з
 6. **Все времена — UTC в БД**, ISO-8601 с `Z` в API; во фронтенде показывать в часовом поясе заведения (`venue.timezone`).
 7. **Тесты — часть задачи.** Backend: Pest. Python: pytest. Frontend: Vitest + Playwright (e2e). Не помечай задачу выполненной без тестов из её критерия приёмки.
 8. **Не добавляй функции, которых нет в ТЗ.** Если нужна зависимость не из списка — выбери самую популярную, MIT/Apache-2.0/BSD, запиши в `DECISIONS.md`. Запрещены AGPL/GPL-зависимости (в т.ч. Ultralytics YOLO).
-9. **Версии:** на старте зафиксируй актуальные стабильные версии (PHP 8.3, Laravel 12, PostgreSQL 16, Redis 7, Node 22 LTS, Vue 3.5, Python 3.11) в lock-файлах и не обновляй мажорные версии по ходу работы.
+9. **Версии:** на старте зафиксируй актуальные стабильные версии (PHP 8.3, Laravel 12, PostgreSQL 16, Node 22 LTS, Vue 3.5, Python 3.11) в lock-файлах и не обновляй мажорные версии по ходу работы.
 10. **Язык:** код, коммиты, имена — английский. Интерфейс и тексты уведомлений — i18n (ru по умолчанию, tg, en); ключи в `docs/05-frontend.md`.
 11. **Качество:** Laravel Pint, PHPStan level 6 (Larastan), ESLint + Prettier + `vue-tsc --noEmit`, Ruff + mypy (Python). CI не должен краснеть.
 12. **Работай автономно.** Если команда или установка упали — разберись, исправь, повтори. Итог каждой задачи — короткий отчёт: что сделано, какие тесты прошли, что в `DECISIONS.md`.
 
 ## Команды (должны существовать после T01/T05)
 ```
-make up            # docker compose up -d (postgres, redis, minio, mailpit, backend, reverb, horizon, ai-service, web)
+make up            # docker compose up -d (postgres, minio, mailpit, backend, reverb, queue, ai-service, web; Redis не используется)
 make down
 make migrate       # php artisan migrate --seed
 make seed-demo     # демо-данные (см. 08-tests-and-acceptance.md §2)

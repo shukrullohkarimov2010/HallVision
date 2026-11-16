@@ -3,8 +3,8 @@
 ## 1. Компоненты и ответственность
 | Компонент | Стек | Ответственность |
 |---|---|---|
-| `backend` | PHP 8.3, Laravel 12, PostgreSQL 16, Redis 7 | REST API, auth, RBAC, мультиарендность, конечный автомат столов, сессии, события, уведомления, аналитика (rollups), биллинг-лимиты, админки |
-| `backend` (процессы) | Laravel Horizon, Reverb, Scheduler | Очереди, WebSocket, cron-задачи |
+| `backend` | PHP 8.3, Laravel 12, PostgreSQL 16 (без Redis) | REST API, auth, RBAC, мультиарендность, конечный автомат столов, сессии, события, уведомления, аналитика (rollups), биллинг-лимиты, админки |
+| `backend` (процессы) | `queue:work` (очереди в БД), Reverb, Scheduler | Очереди, WebSocket, cron-задачи |
 | `ai-service` | Python 3.11, FastAPI, pandas, numpy | Прогноз освобождения столов, прогноз потока, генерация ИИ-отчётов (вызов LLM). Вызывается только бэкендом |
 | `edge` | Python 3.11, OpenCV, onnxruntime, supervision (ByteTrack), SQLite | Чтение камер, детекция, трекинг, наблюдения, поток людей, клипы, outbox, heartbeat |
 | `web` | Vue 3.5 + TypeScript, Vite, Pinia, Vue Router, Tailwind, vue-i18n, ECharts, Laravel Echo + pusher-js, vite-plugin-pwa, Capacitor | Единое приложение с несколькими layout-ами |
@@ -13,7 +13,7 @@
 
 ## 2. Схема взаимодействия
 ```
-IP-камеры ──RTSP──▶ [edge агент] ──HTTPS (Bearer device token)──▶ [backend] ──▶ PostgreSQL / Redis
+IP-камеры ──RTSP──▶ [edge агент] ──HTTPS (Bearer device token)──▶ [backend] ──▶ PostgreSQL (данные, очереди, кэш)
                          │  outbox (SQLite)                        │  ├─ Reverb (WS) ──▶ web (hall-screen, dashboard)
                          │  clips ──pre-signed PUT──▶ S3           │  ├─ FCM / WebPush ──▶ мобильное / PWA
                          ◀──── GET /config, /commands (poll 5s) ──┘  └─ HTTP ──▶ [ai-service]
@@ -33,11 +33,10 @@ IP-камеры ──RTSP──▶ [edge агент] ──HTTPS (Bearer device
 |---|---|---|
 | nginx | nginx:1.27 | 8080 → backend php-fpm |
 | backend (php-fpm) | backend/Dockerfile | — |
-| horizon | тот же образ, `php artisan horizon` | — |
+| queue | тот же образ, `php artisan queue:work database --queue=observations,broadcasts,notifications,default` | — |
 | scheduler | тот же образ, `php artisan schedule:work` | — |
 | reverb | тот же образ, `php artisan reverb:start --host=0.0.0.0 --port=8081` | 8081 |
 | postgres | postgres:16 | 5432 |
-| redis | redis:7 | 6379 |
 | minio | minio/minio | 9000 (API), 9001 (консоль) |
 | mailpit | axllent/mailpit | 8025 (UI), 1025 (SMTP) |
 | ai-service | ai-service/Dockerfile (uvicorn) | 8001 |
@@ -56,10 +55,9 @@ DB_PORT=5432
 DB_DATABASE=hallvision
 DB_USERNAME=hallvision
 DB_PASSWORD=
-REDIS_HOST=redis
-QUEUE_CONNECTION=redis
-CACHE_STORE=redis
-SESSION_DRIVER=redis
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+SESSION_DRIVER=database
 BROADCAST_CONNECTION=reverb
 REVERB_APP_ID=hallvision
 REVERB_APP_KEY=
@@ -93,7 +91,7 @@ SANCTUM_STATEFUL_DOMAINS=localhost:5173
 Скрипт `make init` генерирует секреты (APP_KEY, REVERB_*, AI_SERVICE_KEY, VAPID через `php artisan webpush:vapid`) и копирует `.env.example → .env`.
 
 ## 5. Пакеты
-**Backend (composer):** `laravel/sanctum`, `laravel/horizon`, `laravel/reverb`, `pragmarx/google2fa-laravel` (2FA TOTP), `league/flysystem-aws-s3-v3`, `kreait/laravel-firebase` (FCM), `laravel-notification-channels/webpush`, `spatie/laravel-activitylog` НЕ использовать (свой `audit_logs`), `maatwebsite/excel` (экспорт XLSX), `barryvdh/laravel-dompdf` (PDF), `dedoc/scramble` (OpenAPI), dev: `pestphp/pest`, `pestphp/pest-plugin-laravel`, `larastan/larastan`, `laravel/pint`.
+**Backend (composer):** `laravel/sanctum`, `laravel/reverb`, `pragmarx/google2fa-laravel` (2FA TOTP), `league/flysystem-aws-s3-v3`, `kreait/laravel-firebase` (FCM), `laravel-notification-channels/webpush`, `spatie/laravel-activitylog` НЕ использовать (свой `audit_logs`), `maatwebsite/excel` (экспорт XLSX), `barryvdh/laravel-dompdf` (PDF), `dedoc/scramble` (OpenAPI), dev: `pestphp/pest`, `pestphp/pest-plugin-laravel`, `larastan/larastan`, `laravel/pint`.
 **Web (npm):** `vue`, `vue-router`, `pinia`, `vue-i18n`, `axios`, `laravel-echo`, `pusher-js`, `echarts`, `vue-echarts`, `@vueuse/core`, `tailwindcss`, `vite-plugin-pwa`, `@capacitor/core`, `@capacitor/cli`, `@capacitor/push-notifications`, `zod`, dev: `vitest`, `@vue/test-utils`, `@playwright/test`, `eslint`, `prettier`, `vue-tsc`.
 **Edge (pip):** `opencv-python-headless`, `numpy`, `onnxruntime` (или `onnxruntime-gpu`), `supervision`, `httpx`, `pydantic`, `pydantic-settings`, `pyyaml`, `structlog`, `psutil`, dev: `pytest`, `ruff`, `mypy`.
 **AI-service (pip):** `fastapi`, `uvicorn`, `pydantic`, `pandas`, `numpy`, `httpx`, `anthropic` (опционально), dev: `pytest`, `ruff`, `mypy`.
@@ -148,4 +146,4 @@ tests/Feature, tests/Unit
 - Edge: структурные логи + ротация (10 МБ × 5), `GET /commands upload_logs` отправляет архив в S3.
 
 ## 10. CI (GitHub Actions, `.github/workflows/ci.yml`)
-Jobs: `backend` (pint, larastan, pest, с сервисами postgres+redis), `web` (eslint, vue-tsc, vitest, build), `edge` (ruff, mypy, pytest), `ai-service` (ruff, pytest), `e2e` (docker compose up + Playwright) — e2e только на main/PR с лейблом `e2e`.
+Jobs: `backend` (pint, larastan, pest, с сервисом postgres), `web` (eslint, vue-tsc, vitest, build), `edge` (ruff, mypy, pytest), `ai-service` (ruff, pytest), `e2e` (docker compose up + Playwright) — e2e только на main/PR с лейблом `e2e`.

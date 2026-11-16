@@ -8,8 +8,8 @@ import secret_scan  # noqa: E402
 
 def test_flags_real_looking_credentials() -> None:
     text = "\n".join([
-        "-----BEGIN RSA PRIVATE KEY-----",
-        "aws = 'AKIAABCDEFGHIJKLMNOP'",
+        "-----BEGIN RSA PRIVATE KEY-----",  # secret-scan: allow
+        "aws = 'AKIAABCDEFGHIJKLMNOP'",  # secret-scan: allow
         "APP_KEY=base64:" + "A" * 43 + "=",
         "url = 'rtsp://admin:Hunter2-real@10.0.0.5/live'",
     ])
@@ -24,7 +24,7 @@ def test_ignores_placeholders_tests_and_allow_marker() -> None:
 
 
 def test_env_example_values() -> None:
-    text = "DB_PASSWORD=\nREDIS_PASSWORD=null\nAWS_SECRET_ACCESS_KEY=abc\nVAPID_PUBLIC_KEY=BPublic\nAPP_NAME=HallVision\n"
+    text = "DB_PASSWORD=\nMAIL_PASSWORD=null\nAWS_SECRET_ACCESS_KEY=abc\nVAPID_PUBLIC_KEY=BPublic\nAPP_NAME=HallVision\n"
     found = secret_scan.scan_env_example("backend/.env.example", text)
     assert found == ["backend/.env.example:3: .env.example must not carry a value for AWS_SECRET_ACCESS_KEY"]
 

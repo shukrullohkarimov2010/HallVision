@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Forecast\VenueForecast;
 use Illuminate\Support\Str;
 
 return [
@@ -27,7 +28,7 @@ return [
     | same cache driver to group types of items stored in your caches.
     |
     | Supported drivers: "array", "database", "file", "memcached",
-    |                    "redis", "dynamodb", "storage", "octane",
+    |                    "dynamodb", "storage", "octane",
     |                    "session", "failover", "null"
     |
     */
@@ -78,12 +79,6 @@ return [
             ],
         ],
 
-        'redis' => [
-            'driver' => 'redis',
-            'connection' => env('REDIS_CACHE_CONNECTION', 'cache'),
-            'lock_connection' => env('REDIS_CACHE_LOCK_CONNECTION', 'default'),
-        ],
-
         'dynamodb' => [
             'driver' => 'dynamodb',
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -131,6 +126,9 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // Only value objects the app caches itself (the database store unserializes with this list).
+    'serializable_classes' => [
+        VenueForecast::class,
+    ],
 
 ];

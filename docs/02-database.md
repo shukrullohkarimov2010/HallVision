@@ -77,7 +77,7 @@ CHECK: `email IS NOT NULL OR phone IS NOT NULL`.
 
 **flow_counts**: id, organization_id, venue_id, camera_id, area_id null (FK camera_areas), bucket_start timestamptz (шаг 1 мин), in_count int default 0, out_count int default 0, present_avg numeric(5,2) null, present_max int null, queue_avg numeric(5,2) null, queue_max int null. UNIQUE(camera_id, area_id, bucket_start) — для идемпотентного upsert (suммирование in/out при повторе запрещено: перезапись значением).
 
-Наблюдения (observations) **не хранятся в таблице**; последние значения — в Redis `org:{o}:table:{t}:obs` (TTL 1 ч), счётчики автомата — `org:{o}:table:{t}:fsm` (hash). Для отладки включается `OBS_LOG=true` → таблица `observation_logs` (id, table_id, payload jsonb, occurred_at) с автоочисткой 3 дня (по умолчанию выключено).
+Наблюдения (observations) **не хранятся в таблице**; счётчики автомата и последние обработанные uuid наблюдений (для идемпотентности, до 128 на стол) — JSON-колонка `tables.fsm_state`. Redis не используется: очереди (`jobs`, `failed_jobs`), кэш (`cache`, `cache_locks`) и лимиты запросов хранятся в БД. Для отладки включается `OBS_LOG=true` → таблица `observation_logs` (id, table_id, payload jsonb, occurred_at) с автоочисткой 3 дня (по умолчанию выключено).
 
 ## 6. Персонал и смены
 **shifts**: id, organization_id, venue_id, user_id, started_at, ended_at null. Индекс (venue_id, ended_at).

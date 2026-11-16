@@ -92,17 +92,6 @@ class DemoSeeder extends Seeder
                 $zones[$type] = Zone::query()->firstOrCreate(['venue_id' => $venue->id, 'name' => $name], ['organization_id' => $org->id, 'type' => $type, 'sort' => $sort]);
             }
 
-            $tables = [];
-            foreach (self::TABLES as [$number, $zone, $seats, $kind, $x, $y]) {
-                $tables[$number] = Table::query()->updateOrCreate(['venue_id' => $venue->id, 'number' => $number], [
-                    'organization_id' => $org->id, 'zone_id' => $zones[$zone]->id, 'seats' => $seats, 'kind' => $kind, 'is_active' => true,
-                    'layout' => ['x' => $x, 'y' => $y, 'w' => $kind === 'bar' ? 60 : 120, 'h' => $kind === 'bar' ? 60 : 100, 'rotation' => 0],
-                ]);
-                if ($tables[$number]->wasRecentlyCreated) {
-                    $tables[$number]->forceFill(['status' => 'free', 'status_since' => now()])->save();
-                }
-            }
-
             $device = EdgeDevice::query()->firstOrNew(['venue_id' => $venue->id, 'name' => 'hv-edge-demo']);
             $device->forceFill([
                 'organization_id' => $org->id,
@@ -119,11 +108,12 @@ class DemoSeeder extends Seeder
 
             // Rectangular ROIs: hall and bar tables on the hall camera, terrace tables on the terrace camera.
             $grid = ['T01' => [0, 0], 'T02' => [1, 0], 'T03' => [2, 0], 'T04' => [3, 0], 'T05' => [0, 1], 'T06' => [1, 1], 'T07' => [2, 1], 'T08' => [3, 1], 'B1' => [4, 0], 'B2' => [4, 1], 'T09' => [0, 0], 'T10' => [1, 0]];
-            foreach ($tables as $number => $table) {
-                [$col, $row] = $grid[$number];
-                $camera = in_array($number, ['T09', 'T10'], true) ? $terrace : $hall;
+            foreach (self::TABLES as $row) {
+                $table = $this->table($venue, $zones, $row);
+                [$col, $line] = $grid[$table->number];
+                $camera = $row[1] === 'terrace' ? $terrace : $hall;
                 $x0 = 0.04 + $col * 0.19;
-                $y0 = 0.30 + $row * 0.32;
+                $y0 = 0.30 + $line * 0.32;
                 TableRoi::query()->updateOrCreate(
                     ['camera_id' => $camera->id, 'table_id' => $table->id, 'is_active' => true],
                     ['organization_id' => $org->id, 'polygon' => [[$x0, $y0], [$x0 + 0.16, $y0], [$x0 + 0.16, $y0 + 0.26], [$x0, $y0 + 0.26]]],
@@ -148,6 +138,27 @@ class DemoSeeder extends Seeder
         $user->restore();
 
         return $user;
+    }
+
+    /**
+     * A demo table (kept if it exists; a new one starts free).
+     *
+     * @param  array<string, Zone>  $zones
+     * @param  array{0: string, 1: string, 2: int, 3: string, 4: int, 5: int}  $row  number, zone, seats, kind, x, y
+     */
+    private function table(Venue $venue, array $zones, array $row): Table
+    {
+        [$number, $zone, $seats, $kind, $x, $y] = $row;
+        $size = $kind === 'bar' ? ['w' => 60, 'h' => 60] : ['w' => 120, 'h' => 100];
+        $table = Table::query()->updateOrCreate(['venue_id' => $venue->id, 'number' => $number], [
+            'organization_id' => $venue->organization_id, 'zone_id' => $zones[$zone]->id, 'seats' => $seats, 'kind' => $kind, 'is_active' => true,
+            'layout' => ['x' => $x, 'y' => $y] + $size + ['rotation' => 0],
+        ]);
+        if ($table->wasRecentlyCreated) {
+            $table->forceFill(['status' => 'free', 'status_since' => now()])->save();
+        }
+
+        return $table;
     }
 
     private function camera(EdgeDevice $device, Venue $venue, string $name, string $path): Camera
