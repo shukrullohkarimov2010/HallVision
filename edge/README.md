@@ -60,3 +60,35 @@ Adaptive FPS: when inference takes > 80 % of the frame interval the cameras are 
 `HV_MAX_PROCESS_FPS_TOTAL`. The current FPS of each camera is sent in the heartbeat.
 Clips need `ffmpeg` (included in the Docker image) and the YuNet face model, downloaded on first
 use (`tools/fetch_face_assets.sh` pre-fetches it for offline devices).
+
+## Image, operation and troubleshooting
+Build and publish (release engineer): `docker build -t hallvision/edge:1.0.0 edge/` (CPU image; for NVIDIA Jetson/GPU
+use the `BASE` build argument described in the Dockerfile and `HV_ONNX_PROVIDERS`). `install.sh --image` points a device at
+another registry or tag. This image is built by the release process (`docs/RUNBOOK.md`), CI does not publish it.
+
+Everyday commands on a device (installed by `install.sh`, compose file in `/etc/hallvision/`):
+```
+C="docker compose -f /etc/hallvision/docker-compose.edge.yml"
+$C ps                              # state
+$C logs -f --tail 100 hv-edge      # same as `hv-edge logs --tail` (JSON lines, secrets are masked)
+$C run --rm hv-edge selftest       # health check, exit code 0 = ok
+$C restart hv-edge                 # restart (the outbox survives)
+```
+Update: `docker pull hallvision/edge:<new>`, then `HV_EDGE_IMAGE=hallvision/edge:<new> $C up -d`. The device token and the
+outbox stay in `/var/lib/hallvision`, no re-activation is needed. Roll back by starting the previous tag.
+
+Data in `/var/lib/hallvision`: `device.json` (token, chmod 600; never copy it to another device), `outbox.db` (unsent
+observations, kept up to 72 h without internet and re-sent idempotently by `uuid`), `models/`, `ring/` (the last
+`HV_RING_SECONDS` of video for clips, in memory/tmp files only), `logs/` (10 MB x 5 rotation).
+Replace a device: delete it in the cabinet, install a new one with a new activation code; do not clone `device.json`.
+
+| Symptom | Check |
+|---|---|
+| Activation fails with `invalid_activation_code` | the code is one-time and valid for 24 h; create the device again in the cabinet |
+| `clock_skew_alert` in the cabinet | NTP: `timedatectl set-ntp true`; the API rejects nothing, but timers get less accurate |
+| Camera `offline` | `selftest`, then `ping`, port 554, credentials; the log shows `camera_read_failed` with growing retry delays |
+| Low FPS in the heartbeat | CPU is saturated; lower `fps_target` of the cameras or `HV_MAX_PROCESS_FPS_TOTAL` |
+| No data in the cloud but device `online` | outbox grows: `outbox_size` in the heartbeat; check the route to the API (HTTPS 443, outbound only) |
+
+Venue onboarding step by step (cabinet wizard, ROI, calibration, acceptance checklist): `docs/ONBOARDING_RESTAURANT.md`.
+Recognition tuning on a real venue: `PILOT_PLAYBOOK.md`.

@@ -1,0 +1,116 @@
+# HallVision production stack (docs/01 sections 4 and 8).  Not for local development (that is .\make.ps1 up).
+#
+#   cp .env.prod.example .env.prod        # then fill it in (see docs/RUNBOOK.md section 1)
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod build
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+#
+# TLS certificates: ./certs/fullchain.pem and ./certs/privkey.pem (mounted into the nginx container).
+# Media (clips, snapshots) live in an external S3-compatible bucket (AWS_* in .env.prod), never on these hosts.
+x-backend: &backend
+  image: ${HV_REGISTRY:-hallvision}/backend:${HV_VERSION:-1.0.0}   # built once, by the `backend` service
+  env_file: .env.prod
+  restart: unless-stopped
+  depends_on:
+    mysql: { condition: service_healthy }
+  logging: &logging
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  web:                       # nginx: TLS, SPA, proxy to php-fpm (backend:9000) and Reverb (reverb:8081)
+    image: ${HV_REGISTRY:-hallvision}/web:${HV_VERSION:-1.0.0}
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-}
+        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-}
+        VITE_REVERB_PORT: ${VITE_REVERB_PORT:-443}
+        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-https}
+        VITE_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    depends_on: [backend, reverb]
+    logging: *logging
+
+  backend:                   # php-fpm
+    <<: *backend
+    build: { context: ./backend }
+
+  migrate:                   # one-shot: schema migrations and seeders of reference data (plans); re-run on every release
+    <<: *backend
+    restart: "no"
+    command: ["php", "artisan", "migrate", "--force"]
+    profiles: ["tools"]      # `docker compose ... run --rm migrate` (RUNBOOK 2), never started by `up`
+
+  queue:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "database", "--queue=observations,broadcasts,notifications,default", "--tries=3", "--sleep=1", "--max-time=3600"]
+    deploy: { replicas: 2 }
+
+  scheduler:
+    <<: *backend
+    command: ["php", "artisan", "schedule:work"]
+
+  reverb:
+    <<: *backend
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8081"]
+    expose: ["8081"]
+
+  ai-service:
+    image: ${HV_REGISTRY:-hallvision}/ai-service:${HV_VERSION:-1.0.0}
+    build: { context: ./ai-service }
+    env_file: .env.prod
+    restart: unless-stopped
+    expose: ["8001"]
+    logging: *logging
+
+  mysql:                     # remove this service and point DB_HOST at a managed MySQL 8 if you have one
+    image: mysql:8.0
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-time-zone=+00:00"]
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-hallvision}
+      MYSQL_USER: ${DB_USERNAME:-hallvision}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.prod}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env.prod}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backups:/backups                 # target of mysqldump (RUNBOOK 3)
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
+  prometheus:                # optional: `--profile observability`; the dashboards are in infra/observability
+    image: prom/prometheus:v2.55.1
+    profiles: ["observability"]
+    restart: unless-stopped
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./secrets/metrics_token:/etc/prometheus/metrics_token:ro
+      - prometheus-data:/prometheus
+    depends_on: [web]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    profiles: ["observability"]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  mysql-data:
+  prometheus-data:
+  grafana-data:

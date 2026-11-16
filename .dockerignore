@@ -1,0 +1,20 @@
+# Root context (web image). Other images use their own directory as the context and their own .dockerignore.
+.git
+.github
+**/node_modules
+**/vendor
+**/.venv
+**/__pycache__
+**/*.egg-info
+backend
+ai-service
+edge
+tools
+docs
+data
+web/dist
+web/test-results
+web/playwright-report
+web/mobile
+.env
+**/.env
