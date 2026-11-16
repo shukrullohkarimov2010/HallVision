@@ -37,9 +37,13 @@ export const useAuthStore = defineStore('auth', () => {
   const orgId = ref<number | null>(read(ORG_KEY) ? Number(read(ORG_KEY)) : null)
   const loaded = ref(false)
   /** Set while a super admin is signed in as someone else (05 §3.12). */
-  const impersonator = ref<{ token: string; name: string } | null>(
+  const impersonator = ref<{ token: string; name: string; expiresAt?: string } | null>(
     read(IMPERSONATOR_KEY)
-      ? (JSON.parse(read(IMPERSONATOR_KEY) as string) as { token: string; name: string })
+      ? (JSON.parse(read(IMPERSONATOR_KEY) as string) as {
+          token: string
+          name: string
+          expiresAt?: string
+        })
       : null,
   )
 
@@ -129,9 +133,9 @@ export const useAuthStore = defineStore('auth', () => {
     clear()
   }
 
-  function startImpersonation(newToken: string): void {
+  function startImpersonation(newToken: string, expiresAt?: string): void {
     if (!token.value || !user.value) return
-    impersonator.value = { token: token.value, name: user.value.name }
+    impersonator.value = { token: token.value, name: user.value.name, expiresAt }
     write(IMPERSONATOR_KEY, JSON.stringify(impersonator.value))
     setToken(newToken)
     selectOrg(null)

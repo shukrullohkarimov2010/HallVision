@@ -17,14 +17,28 @@ const offs: (() => void)[] = []
 onMounted(() => {
   ui.applyTheme()
   offs.push(
-    on('unauthenticated', () => {
+    on('unauthenticated', async () => {
+      // an impersonation session ends after 30 min (03 §9): fall back to the admin's own session
+      if (auth.impersonator) {
+        await auth.stopImpersonation()
+        await router.replace('/admin/organizations')
+        return
+      }
       auth.clear()
       const current = router.currentRoute.value
       if (!current.meta.guest)
         router.push({ path: '/login', query: { redirect: current.fullPath } })
     }),
     on('plan-limit', (e) => (ui.planError = e)),
-    on('forbidden', () => ui.toast(t('toast.forbidden'), 'error')),
+    on('forbidden', (e) => {
+      // owners / super admins must confirm 2FA after the grace period (backend T49): send them to the setup
+      if (e.code === 'two_factor_required') {
+        ui.toast(t('errors.two_factor_setup'), 'error')
+        if (router.currentRoute.value.path !== '/profile') void router.push('/profile')
+        return
+      }
+      ui.toast(t('toast.forbidden'), 'error')
+    }),
     on('rate-limited', () => ui.toast(t('errors.rate_limited'), 'error')),
     on('server-error', ({ error, retry }) =>
       ui.toast(

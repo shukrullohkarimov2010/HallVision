@@ -21,9 +21,12 @@ const { t } = useI18n()
 const setup = useSetupStore()
 const ui = useUiStore()
 
+/** Plain deep copy: structuredClone throws a DataCloneError on Vue reactive proxies (pinia state, refs). */
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
+
 const DEFAULT: HsvRange = { h: [100, 130], s: [80, 255], v: [40, 255] }
 const mode = ref<StaffMode>('both')
-const range = ref<HsvRange>(structuredClone(DEFAULT))
+const range = ref<HsvRange>(clone(DEFAULT))
 const minRatio = ref(0.25)
 const preview = ref(true)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -62,7 +65,7 @@ function loadFromSettings(): void {
   const s = setup.settings?.staff_detection
   if (!s) return
   mode.value = s.mode
-  range.value = structuredClone(s.uniform_hsv)
+  range.value = clone(s.uniform_hsv)
   minRatio.value = s.min_ratio
 }
 
@@ -188,11 +191,11 @@ function pick(e: MouseEvent): void {
 }
 
 function resetRange(): void {
-  range.value = structuredClone(DEFAULT)
+  range.value = clone(DEFAULT)
 }
 
 function setRange(key: 'h' | 's' | 'v', idx: 0 | 1, value: number): void {
-  const next = structuredClone(range.value)
+  const next = clone(range.value)
   next[key][idx] = value
   range.value = next
 }
