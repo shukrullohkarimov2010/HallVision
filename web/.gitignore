@@ -1,4 +1,4 @@
-test-results/
+test-results*/
 playwright-report/
 dev-dist/
 tests/e2e/zz-*
