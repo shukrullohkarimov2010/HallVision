@@ -158,3 +158,18 @@ For a phone on the same Wi-Fi the backend must listen on all interfaces and Wind
 (the origin of the Android shell) next to the web origin. An `http://` API address works in the debug build only
 (cleartext overlay in `android/app/src/debug`); a release build must use https. Realtime is optional: without
 `-ReverbKey` the app polls (docs/05 §4). Copy the APK to the phone and open it (allow installs from the file manager once).
+
+### "No connection to the server" on the phone
+
+The app reaches the API at the address given to `build-apk.ps1` (`http://<pc-ip>:8090`, the `phone` service of
+`infra\local\services.ps1`). Check it first by opening `http://<pc-ip>:8090/api/v1/health` in the phone's browser:
+it must show `{"data":{"status":"ok","db":true}}`. If it does not:
+
+1. The phone and the PC must be on the same Wi-Fi, and the router must not isolate clients ("AP isolation").
+2. Windows Firewall blocks incoming connections on a network whose category is **Public**, and a _Block_ rule for
+   `php.exe` on Public (created when the firewall prompt is cancelled) beats any _Allow_ rule. Set the Wi-Fi
+   network to **Private** (Settings, Network, Wi-Fi, the network's properties, Network profile type), then allow the
+   port once in an administrator PowerShell:
+   `netsh advfirewall firewall add rule name="HallVision phone API" dir=in action=allow protocol=TCP localport=8090 profile=private`
+3. The PC's address must not have changed (`ipconfig`); if it did, rebuild with the new `-ApiUrl`.
+4. The `phone` service must be running: `infra\local\services.ps1 start phone`.
