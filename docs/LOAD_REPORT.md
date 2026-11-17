@@ -216,11 +216,11 @@ CPU сервера на запрос: web ≈ 109 мс → ≈ 73 мс, queue �
 ```
 ```powershell
 # воспроизведение до/после и стоимости запроса (отдельная БД hallvision_load; создайте её и выдайте права пользователю приложения):
-php artisan migrate:fresh --force ; php artisan load:fixture --devices=50 --cameras=6 --out=D:\hvixture-load.json ; php artisan demo:history --days=30 --venue=<id>   # для 20 заведений
-.	ools\loadun_local.ps1 -SkipSeed -Database hallvision_load -Fixture D:\hvixture-load.json -Steps "50:60" -Screens 0 -Analytics 0   # только устройства
-.	ools\loadun_local.ps1 -SkipSeed -Database hallvision_load -Fixture D:\hvixture-load.json -Steps "50:90"                            # полный профиль §8
-.	ools\loadun_local.ps1 ... -BackendDir <каталог backend старой ревизии>                                                                # A/B со старым кодом
-.	ools\load\cpu_per_request.ps1 -Fixture D:\hvixture-load.json [-Backend <каталог>] [-Persistent] [-Kinds observations]  # CPU сервера на запрос (hall-state: -N 100, лимит 120/мин)
+php artisan migrate:fresh --force ; php artisan load:fixture --devices=50 --cameras=6 --out=D:\hv\fixture-load.json ; php artisan demo:history --days=30 --venue=<id>   # для 20 заведений
+.\tools\load\run_local.ps1 -SkipSeed -Database hallvision_load -Fixture D:\hv\fixture-load.json -Steps "50:60" -Screens 0 -Analytics 0   # только устройства
+.\tools\load\run_local.ps1 -SkipSeed -Database hallvision_load -Fixture D:\hv\fixture-load.json -Steps "50:90"                            # полный профиль §8
+.\tools\load\run_local.ps1 ... -BackendDir <каталог backend старой ревизии>                                                              # A/B со старым кодом
+.\tools\load\cpu_per_request.ps1 -Fixture D:\hv\fixture-load.json [-Backend <каталог>] [-Persistent] [-Kinds observations]              # CPU сервера на запрос (hall-state: -N 100, лимит 120/мин)
 ```
 Файл `tools/load/fixture.json` содержит токены устройств и пароли, находится в `.gitignore` и не коммитится.
 
