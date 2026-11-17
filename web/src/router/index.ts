@@ -6,6 +6,7 @@ import {
 } from 'vue-router'
 import type { PlanFeature } from '@/api/types'
 import AuthLayout from '@/layouts/AuthLayout.vue'
+import { isNative } from '@/mobile/platform'
 import type { Ability } from '@/lib/permissions'
 import { useAuthStore } from '@/stores/auth'
 import { useOrgStore } from '@/stores/org'
@@ -33,6 +34,12 @@ const AdminLayout = () => import('@/layouts/AdminLayout.vue')
 export const routes: RouteRecordRaw[] = [
   // Resolved entirely by the guard (role-based landing page); the component is never rendered.
   { path: '/', name: 'home', component: () => import('@/views/NotFoundView.vue') },
+  {
+    // what the platform is, for people who have not signed up yet
+    path: '/welcome',
+    component: () => import('@/views/WelcomeView.vue'),
+    meta: { public: true, titleKey: 'welcome.title' },
+  },
   {
     path: '/',
     component: AuthLayout,
@@ -222,13 +229,27 @@ function venueIdOf(to: RouteLocationNormalized): number | null {
   return Number.isFinite(n) && n > 0 ? n : null
 }
 
-/** Guards (05 §2): no token → /login?redirect=; wrong role → /403; several orgs → org picker. */
+/** The Capacitor shell or the installed PWA: people there already have an account, so no sales page. */
+function isInstalledApp(): boolean {
+  if (isNative()) return true
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(display-mode: standalone)').matches
+  )
+}
+
+/**
+ * Guards (05 §2): no token → /login?redirect= (a guest on the bare root sees /welcome first, except inside
+ * the installed app); wrong role → /403; several orgs → org picker.
+ */
 export async function guard(to: RouteLocationNormalized) {
   const auth = useAuthStore()
   const isGuest = to.matched.some((r) => r.meta.guest)
   const isPublic = to.matched.some((r) => r.meta.public)
 
   if (!auth.isAuthenticated) {
+    if (to.name === 'home' && !isInstalledApp()) return { path: '/welcome', replace: true }
     if (isGuest || isPublic) return true
     return { path: '/login', query: { redirect: to.fullPath } }
   }
