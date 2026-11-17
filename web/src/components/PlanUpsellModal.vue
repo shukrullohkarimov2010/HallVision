@@ -36,7 +36,7 @@ function toPlans(): void {
   <Modal :open="ui.planError !== null" size="sm" testid="plan-modal" @close="ui.planError = null">
     <div class="flex flex-col items-start gap-3">
       <span
-        class="grid size-11 place-items-center rounded-xl bg-amber/15 text-amber-600 dark:text-amber"
+        class="grid size-11 place-items-center rounded-xl bg-brand/15 text-amber-600 dark:text-brand"
       >
         <Icon name="sparkles" :size="22" />
       </span>

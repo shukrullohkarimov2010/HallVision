@@ -42,16 +42,16 @@ const legend: TableStatus[] = ['free', 'seated', 'waiting', 'serving', 'cleaning
         <LocaleSwitch />
       </header>
       <main id="main" class="flex flex-1 items-center justify-center py-10">
-        <div class="w-full max-w-[400px]">
+        <div class="w-full max-w-[420px]">
           <RouterView />
         </div>
       </main>
     </div>
 
     <aside
-      class="relative hidden overflow-hidden bg-[#0B1220] text-[#E6EBF5] lg:flex lg:flex-col lg:justify-between lg:p-12"
+      class="relative hidden overflow-hidden bg-[#082a25] text-[#E8F1EC] lg:flex lg:flex-col lg:justify-between lg:p-12"
     >
-      <p class="max-w-md text-[28px] leading-[36px] font-semibold tracking-[-0.02em]">
+      <p class="max-w-md text-[34px] leading-[40px] font-extrabold tracking-[-0.03em]">
         {{ t('auth.loginSubtitle') }}
       </p>
 
@@ -63,18 +63,18 @@ const legend: TableStatus[] = ['free', 'seated', 'waiting', 'serving', 'cleaning
       >
         <defs>
           <pattern id="auth-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r="1" fill="rgba(148,163,184,0.16)" />
+            <circle cx="1" cy="1" r="1" fill="rgba(160,210,195,0.16)" />
           </pattern>
         </defs>
-        <rect x="0" y="0" width="410" height="380" rx="18" fill="#111A2E" />
-        <rect x="0" y="0" width="410" height="380" rx="18" fill="url(#auth-dots)" />
+        <rect x="0" y="0" width="410" height="380" rx="24" fill="#0d3830" />
+        <rect x="0" y="0" width="410" height="380" rx="24" fill="url(#auth-dots)" />
         <g v-for="tb in tables" :key="tb.n" :class="tb.s === 'waiting' ? 'animate-pulse-wait' : ''">
           <rect
             :x="tb.x"
             :y="tb.y"
             :width="tb.w"
             :height="tb.h"
-            :rx="tb.round ? tb.w / 2 : 12"
+            :rx="tb.round ? tb.w / 2 : 16"
             :fill="STATUS_COLOR[tb.s]"
             :fill-opacity="tb.s === 'unknown' ? 0.55 : 0.92"
           />
@@ -82,8 +82,8 @@ const legend: TableStatus[] = ['free', 'seated', 'waiting', 'serving', 'cleaning
             :x="tb.x + tb.w / 2"
             :y="tb.y + tb.h / 2 + 5"
             text-anchor="middle"
-            font-size="15"
-            font-weight="600"
+            font-size="17"
+            font-weight="800"
             fill="#fff"
           >
             {{ tb.n }}
@@ -102,7 +102,7 @@ const legend: TableStatus[] = ['free', 'seated', 'waiting', 'serving', 'cleaning
         />
       </svg>
 
-      <ul class="flex flex-wrap gap-x-5 gap-y-2 text-small text-[#B8C2D6]">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2 text-small text-[#a9c8bd]">
         <li v-for="s in legend" :key="s" class="inline-flex items-center gap-2">
           <span class="size-2.5 rounded-full" :style="{ background: STATUS_COLOR[s] }" />
           {{ t(`hall.status.${s}`) }}

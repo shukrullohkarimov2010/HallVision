@@ -194,7 +194,7 @@ function openHallScreen(): void {
         <template v-if="venueNav.length">
           <p
             v-if="!ui.sidebarCollapsed || mobileOpen"
-            class="mt-5 mb-1.5 px-3 text-small text-[var(--muted)]"
+            class="mt-6 mb-1.5 truncate px-3.5 text-small font-semibold text-[var(--muted)]"
           >
             {{ venues.current?.name ?? t('nav.sectionVenue') }}
           </p>
@@ -228,7 +228,7 @@ function openHallScreen(): void {
         <template v-if="companyNav.length || showWaiter">
           <p
             v-if="!ui.sidebarCollapsed || mobileOpen"
-            class="mt-5 mb-1.5 px-3 text-small text-[var(--muted)]"
+            class="mt-6 mb-1.5 px-3.5 text-small font-semibold text-[var(--muted)]"
           >
             {{ t('nav.sectionCompany') }}
           </p>
@@ -274,7 +274,7 @@ function openHallScreen(): void {
       :class="ui.sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-[248px]'"
     >
       <header
-        class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-[var(--line)] bg-[var(--bg)]/85 px-4 backdrop-blur sm:px-6"
+        class="sticky top-0 z-20 flex h-[68px] items-center gap-3 bg-[var(--bg)]/90 px-4 backdrop-blur sm:px-6 lg:px-8"
       >
         <button
           type="button"
@@ -286,7 +286,7 @@ function openHallScreen(): void {
         >
           <Icon name="menu" />
         </button>
-        <h1 class="truncate text-[16px] font-semibold" data-testid="page-title">
+        <h1 class="hv-title truncate" data-testid="page-title">
           {{ route.meta.titleKey ? t(route.meta.titleKey) : undefined }}
         </h1>
         <div id="header-slot" class="ml-auto flex items-center gap-2" />
@@ -308,12 +308,12 @@ function openHallScreen(): void {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 40px;
-  padding: 0 12px;
+  height: 44px;
+  padding: 0 14px;
   margin-top: 2px;
-  border-radius: 10px;
+  border-radius: 14px;
   color: var(--ink-2);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   position: relative;
@@ -323,17 +323,10 @@ function openHallScreen(): void {
   color: var(--ink);
 }
 .nav-active {
-  background: var(--surface-2);
-  color: var(--ink);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
-.nav-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 9px;
-  bottom: 9px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--color-amber);
+.dark .nav-active {
+  color: var(--brand);
 }
 </style>

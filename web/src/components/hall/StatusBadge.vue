@@ -14,12 +14,12 @@ const { t } = useI18n()
 
 <template>
   <span
-    class="inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap"
+    class="inline-flex items-center gap-1.5 rounded-full font-bold whitespace-nowrap"
     :class="[
       size === 'sm'
         ? 'px-2 py-0.5 text-small'
         : size === 'lg'
-          ? 'px-3.5 py-1.5 text-[15px]'
+          ? 'px-4 py-2 text-[16px]'
           : 'px-2.5 py-1 text-body',
       status === 'waiting' ? 'animate-pulse-wait' : '',
       status === 'unknown' ? 'hv-unknown-hatch' : '',

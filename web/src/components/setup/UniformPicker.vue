@@ -246,7 +246,7 @@ const swatch = computed(() => {
           class="flex cursor-pointer flex-col gap-0.5 rounded-[var(--radius-panel)] border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]"
           :class="
             mode === m.value
-              ? 'border-amber bg-amber/10'
+              ? 'border-brand bg-brand/10'
               : 'border-[var(--line)] hover:bg-[var(--surface-2)]'
           "
         >
@@ -294,7 +294,7 @@ const swatch = computed(() => {
         </div>
         <p
           v-if="sampling === 'blocked'"
-          class="rounded-lg bg-amber/10 px-3 py-2 text-small text-amber-800 dark:text-amber-300"
+          class="rounded-lg bg-brand/10 px-3 py-2 text-small text-amber-800 dark:text-amber-300"
           role="status"
         >
           {{ t('setup.step5.blocked') }}

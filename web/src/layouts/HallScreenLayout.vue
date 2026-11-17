@@ -14,7 +14,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div data-testid="layout-hallscreen" class="min-h-dvh bg-[#0B1220] text-[#E6EBF5]">
+  <div data-testid="layout-hallscreen" class="min-h-dvh bg-[#0a1411] text-[#E8F1EC]">
     <RouterView />
   </div>
 </template>

@@ -124,7 +124,7 @@ const venueName = computed(() => venues.byId(venueId.value)?.name ?? '')
       </Button>
       <button
         type="button"
-        class="relative grid size-12 place-items-center overflow-hidden rounded-full border border-white/15 text-[#b8c2d6] hover:bg-white/5"
+        class="relative grid size-12 place-items-center overflow-hidden rounded-full border border-white/15 text-[#b6c8c0] hover:bg-white/5"
         :aria-label="t('hall.kiosk.exitHold')"
         :title="t('hall.kiosk.exitHold')"
         data-testid="hallscreen-exit"
@@ -136,7 +136,7 @@ const venueName = computed(() => venues.byId(venueId.value)?.name ?? '')
       >
         <span
           v-if="holding"
-          class="absolute inset-0 origin-left animate-[hold_1.5s_linear_forwards] bg-amber/40"
+          class="absolute inset-0 origin-left animate-[hold_1.5s_linear_forwards] bg-brand/40"
         />
         <Icon name="x" />
       </button>
@@ -144,7 +144,7 @@ const venueName = computed(() => venues.byId(venueId.value)?.name ?? '')
 
     <AlertBanner :now="now" large />
 
-    <div v-if="!hall.loaded" class="grid flex-1 place-items-center text-[#8592ab]" role="status">
+    <div v-if="!hall.loaded" class="grid flex-1 place-items-center text-[#8a9d94]" role="status">
       <span class="flex items-center gap-3 text-[18px]">
         <span
           class="size-5 animate-spin rounded-full border-2 border-current border-r-transparent"
@@ -155,7 +155,7 @@ const venueName = computed(() => venues.byId(venueId.value)?.name ?? '')
     <template v-else>
       <HallSummaryBar :now="now" large hide-empty />
       <section
-        class="flex min-h-0 flex-1 items-center justify-center rounded-[var(--radius-panel)] bg-[#111A2E] p-4"
+        class="flex min-h-0 flex-1 items-center justify-center rounded-[var(--radius-panel)] bg-[#111e1a] p-4"
       >
         <FloorPlan
           :tables="hall.active"

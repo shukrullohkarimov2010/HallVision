@@ -190,14 +190,14 @@ const noDevices = computed(() => hall.loaded && hall.devices.online + hall.devic
 
       <p
         v-if="noDevices"
-        class="flex flex-wrap items-center gap-3 rounded-[var(--radius-panel)] border border-amber/40 bg-amber/10 p-4"
+        class="flex flex-wrap items-center gap-3 rounded-[var(--radius-panel)] border border-brand/40 bg-brand/10 p-4"
         data-testid="dashboard-no-devices"
       >
         <Icon name="cpu" class="text-amber-600" />
         <span class="flex-1">{{ t('dashboard.noDevicesText') }}</span>
         <RouterLink
           :to="`/venues/${venueId}/setup`"
-          class="inline-flex h-9 items-center rounded-[var(--radius-control)] bg-amber px-3 font-medium text-slate-950 hover:bg-amber-400"
+          class="inline-flex h-9 items-center rounded-[var(--radius-control)] bg-brand px-3 font-medium text-on-brand hover:bg-amber-400"
         >
           {{ t('dashboard.connectCameras') }}
         </RouterLink>

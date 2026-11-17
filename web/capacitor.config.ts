@@ -9,7 +9,8 @@ const config: CapacitorConfig = {
   appName: 'HallVision',
   webDir: 'dist',
   // Android serves the bundle over https://localhost so cookies and service-worker-free fetches behave like a site
-  android: { allowMixedContent: false },
+  // a debug build may talk to an http:// dev backend on the LAN (set by mobile/build-apk.ps1); release stays https only
+  android: { allowMixedContent: process.env.HV_DEV_CLEARTEXT === '1', backgroundColor: '#EDF1EE' },
   ios: { contentInset: 'always' },
   plugins: {
     PushNotifications: {

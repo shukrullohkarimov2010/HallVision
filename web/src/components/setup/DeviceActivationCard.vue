@@ -97,7 +97,7 @@ async function copyCode(): Promise<void> {
           <div class="mt-1.5 flex flex-wrap items-center gap-3">
             <output
               data-testid="setup-activation-code"
-              class="tabular rounded-xl border border-amber/50 bg-amber/10 px-4 py-2 text-[34px] leading-[44px] font-semibold tracking-[0.22em] select-all"
+              class="tabular rounded-xl border border-brand/50 bg-brand/10 px-4 py-2 text-[34px] leading-[44px] font-semibold tracking-[0.22em] select-all"
             >
               {{ code }}
             </output>
@@ -129,7 +129,7 @@ async function copyCode(): Promise<void> {
         </div>
 
         <p class="flex items-center gap-2 text-body text-[var(--muted)]">
-          <span class="size-2 animate-pulse-wait rounded-full bg-amber" aria-hidden="true" />
+          <span class="size-2 animate-pulse-wait rounded-full bg-brand" aria-hidden="true" />
           {{ t('setup.step1.waiting') }}
         </p>
       </div>

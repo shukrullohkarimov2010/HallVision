@@ -18,7 +18,7 @@ const id = useId()
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <label v-if="label" :for="id" class="text-small font-medium text-[var(--ink-2)]">{{
+    <label v-if="label" :for="id" class="text-small font-semibold text-[var(--ink-2)]">{{
       label
     }}</label>
     <div class="relative">
@@ -28,9 +28,9 @@ const id = useId()
         :data-testid="testid"
         :disabled="disabled"
         :aria-invalid="error ? 'true' : undefined"
-        class="w-full appearance-none rounded-[var(--radius-control)] border bg-[var(--surface)] pr-9 pl-3 text-[var(--ink)] focus:outline-none focus-visible:border-[var(--focus)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]/30 disabled:opacity-60"
+        class="w-full appearance-none rounded-[var(--radius-control)] border bg-[var(--surface)] pr-9 pl-4 text-[var(--ink)] focus:outline-none focus-visible:border-[var(--focus)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]/30 disabled:opacity-60"
         :class="[
-          size === 'sm' ? 'h-8 text-small' : 'h-11 text-body',
+          size === 'sm' ? 'h-9 text-small' : 'h-12 text-body',
           error ? 'border-red-500' : 'border-[var(--line-strong)]',
         ]"
       >

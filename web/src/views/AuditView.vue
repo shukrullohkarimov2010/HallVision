@@ -187,7 +187,7 @@ const isImpersonation = (l: AuditLog) => l.action === 'admin.impersonate'
           v-for="l in rows"
           :key="l.id"
           :data-testid="`audit-row-${l.action}`"
-          :class="isImpersonation(l) ? 'bg-amber/8' : ''"
+          :class="isImpersonation(l) ? 'bg-brand/8' : ''"
         >
           <button
             type="button"

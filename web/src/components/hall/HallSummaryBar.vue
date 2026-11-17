@@ -30,13 +30,13 @@ const shown = computed(() =>
       <li v-for="s in shown" :key="s">
         <button
           type="button"
-          class="flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface)] py-1.5 pr-3 pl-1.5 transition-colors hover:bg-[var(--surface-2)]"
+          class="flex items-center gap-2.5 rounded-[18px] border border-[var(--line)] bg-[var(--surface)] py-1.5 pr-4 pl-1.5 transition-colors hover:border-[var(--ink-2)]"
           :class="large ? 'gap-3 py-2 pr-4 pl-2' : ''"
           :data-testid="`summary-${s}`"
           @click="emit('filter', s)"
         >
           <span
-            class="grid place-items-center rounded-md"
+            class="grid place-items-center rounded-[13px]"
             :class="large ? 'size-9' : 'size-7'"
             :style="{ background: STATUS_COLOR[s], color: STATUS_INK[s] }"
           >
@@ -44,8 +44,8 @@ const shown = computed(() =>
           </span>
           <span class="flex flex-col items-start leading-tight">
             <span
-              class="tabular font-semibold"
-              :class="large ? 'text-[26px] leading-7' : 'text-[18px]'"
+              class="tabular font-extrabold tracking-[-0.02em]"
+              :class="large ? 'text-[30px] leading-8' : 'text-[20px]'"
             >
               {{ hall.counts[s] }}
             </span>

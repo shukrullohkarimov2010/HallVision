@@ -162,7 +162,7 @@ function toggleStatus(s: TableStatus): void {
       <HallSummaryBar :now="now" @filter="toggleStatus" />
       <p
         v-if="hall.devices.offline"
-        class="rounded-lg bg-amber/10 px-3 py-2 text-body text-amber-800 dark:text-amber-300"
+        class="rounded-lg bg-brand/10 px-3 py-2 text-body text-amber-800 dark:text-amber-300"
         role="status"
       >
         {{ t('hall.devicesOffline', { n: hall.devices.offline }) }}

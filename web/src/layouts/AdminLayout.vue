@@ -36,7 +36,7 @@ const tabs = [
           class="-mb-px border-b-2 px-3 py-2.5 text-body font-medium"
           :class="
             route.path.startsWith(tab.to)
-              ? 'border-amber text-[var(--ink)]'
+              ? 'border-brand text-[var(--ink)]'
               : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
           "
         >

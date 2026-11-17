@@ -47,7 +47,7 @@ const { t } = useI18n()
         stroke-linecap="round"
         stroke-dasharray="2 6"
       />
-      <circle cx="80" cy="12" r="4" fill="var(--color-amber)" />
+      <circle cx="80" cy="12" r="4" fill="var(--brand)" />
     </svg>
     <p class="text-[16px] font-semibold">{{ t('analytics.noData') }}</p>
     <p class="max-w-sm text-body text-[var(--muted)]">{{ t('analytics.noDataHint') }}</p>

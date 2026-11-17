@@ -71,7 +71,7 @@ const maxLeft = computed(() => Math.max(30, ...tables.value.map((x) => x.minutes
                   }}</span>
                   <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
                     <span
-                      class="block h-full rounded-full bg-amber"
+                      class="block h-full rounded-full bg-brand"
                       :style="{
                         width: `${Math.min(100, ((r.minutes_left ?? 0) / maxLeft) * 100)}%`,
                       }"

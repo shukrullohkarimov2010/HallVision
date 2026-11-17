@@ -979,7 +979,7 @@ const vr = (n: number): number => n * unit.value
             v-for="(a, i) in doc.areas"
             :key="i"
             class="flex flex-col gap-2 rounded-lg border border-[var(--line)] p-2.5"
-            :class="sel?.kind === 'area' && sel.i === i ? 'border-amber' : ''"
+            :class="sel?.kind === 'area' && sel.i === i ? 'border-brand' : ''"
           >
             <div class="flex items-center gap-2">
               <span class="size-3 rounded-sm" :style="{ background: AREA_COLOR[a.type] }" />

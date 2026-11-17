@@ -19,12 +19,12 @@ const model = defineModel<boolean>({ default: false })
       :aria-label="label"
       :disabled="disabled"
       :data-testid="testid"
-      class="relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors"
-      :class="model ? 'bg-amber' : 'bg-[var(--line-strong)]'"
+      class="relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors"
+      :class="model ? 'bg-brand' : 'bg-[var(--line-strong)]'"
       @click="model = !model"
     >
       <span
-        class="inline-block size-5 rounded-full bg-white shadow transition-transform"
+        class="inline-block size-6 rounded-full bg-white shadow transition-transform"
         :class="model ? 'translate-x-[22px]' : 'translate-x-0.5'"
       />
     </button>

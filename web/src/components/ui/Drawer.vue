@@ -23,7 +23,7 @@ useFocusTrap(panel, toRef(props, 'open'), () => emit('close'))
       leave-active-class="transition duration-150"
       leave-to-class="opacity-0"
     >
-      <div v-if="open" class="fixed inset-0 z-40 bg-slate-950/40" @mousedown="emit('close')" />
+      <div v-if="open" class="fixed inset-0 z-40 bg-[#07110e]/45" @mousedown="emit('close')" />
     </Transition>
     <Transition
       enter-active-class="transition-transform duration-250 ease-out"
@@ -39,12 +39,12 @@ useFocusTrap(panel, toRef(props, 'open'), () => emit('close'))
         :aria-labelledby="titleId"
         :data-testid="testid"
         tabindex="-1"
-        class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-[var(--line)] bg-[var(--surface)] shadow-2xl"
+        class="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col hv-pop rounded-l-[24px] border-l border-[var(--line)] bg-[var(--surface)]"
       >
-        <header class="flex items-center gap-3 border-b border-[var(--line)] px-5 py-4">
+        <header class="flex items-center gap-3 border-b border-[var(--line)] px-6 py-5">
           <div :id="titleId" class="flex-1">
             <slot name="title">
-              <h2 class="text-title font-semibold">{{ title }}</h2>
+              <h2 class="hv-title">{{ title }}</h2>
             </slot>
           </div>
           <button
@@ -56,7 +56,7 @@ useFocusTrap(panel, toRef(props, 'open'), () => emit('close'))
             <Icon name="x" />
           </button>
         </header>
-        <div class="flex-1 overflow-y-auto px-5 py-4">
+        <div class="flex-1 overflow-y-auto px-6 py-5">
           <slot />
         </div>
       </aside>

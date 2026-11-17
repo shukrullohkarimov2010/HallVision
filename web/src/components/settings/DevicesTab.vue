@@ -118,7 +118,7 @@ async function remove(): Promise<void> {
     >
       <RouterLink
         :to="`/venues/${venueId}/setup`"
-        class="inline-flex h-10 items-center rounded-[var(--radius-control)] bg-amber px-4 font-medium text-slate-950 hover:bg-amber-400"
+        class="inline-flex h-10 items-center rounded-[var(--radius-control)] bg-brand px-4 font-medium text-on-brand hover:bg-amber-400"
       >
         {{ t('settings.devices.toSetup') }}
       </RouterLink>

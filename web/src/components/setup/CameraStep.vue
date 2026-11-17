@@ -259,7 +259,7 @@ function statusTone(s: Camera['status']): 'success' | 'danger' | 'warning' | 'ne
       <h3 class="font-semibold">{{ t('setup.step2.addTitle') }}</h3>
       <p
         v-if="!setup.devices.length"
-        class="mt-3 rounded-lg bg-amber/10 px-3 py-2 text-body text-amber-800 dark:text-amber-300"
+        class="mt-3 rounded-lg bg-brand/10 px-3 py-2 text-body text-amber-800 dark:text-amber-300"
       >
         {{ t('setup.step2.needDevice') }}
       </p>

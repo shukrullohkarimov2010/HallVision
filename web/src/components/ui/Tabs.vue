@@ -31,10 +31,10 @@ function onKey(e: KeyboardEvent, i: number): void {
       :aria-selected="model === tab.value"
       :tabindex="model === tab.value ? 0 : -1"
       :data-testid="tab.testid"
-      class="relative -mb-px shrink-0 border-b-2 px-3 py-2.5 text-body font-medium transition-colors"
+      class="relative -mb-px shrink-0 border-b-[3px] px-4 py-3 text-body font-semibold transition-colors"
       :class="
         model === tab.value
-          ? 'border-amber text-[var(--ink)]'
+          ? 'border-brand text-[var(--ink)]'
           : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
       "
       @click="model = tab.value"

@@ -29,7 +29,7 @@ function runAction(toast: Toast): void {
         :key="toast.id"
         role="status"
         data-testid="toast"
-        class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-xl"
+        class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[var(--radius-panel)] hv-pop border border-[var(--line)] bg-[var(--surface)] px-4 py-3.5"
       >
         <span
           class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full"
@@ -48,7 +48,7 @@ function runAction(toast: Toast): void {
         <button
           v-if="toast.action"
           type="button"
-          class="text-body font-semibold text-amber-600 hover:underline dark:text-amber"
+          class="text-body font-semibold text-brand hover:underline"
           @click="runAction(toast)"
         >
           {{ toast.action.label }}

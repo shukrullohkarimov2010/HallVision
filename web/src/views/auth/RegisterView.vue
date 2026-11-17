@@ -105,7 +105,7 @@ async function onSubmit(): Promise<void> {
               class="h-1.5 flex-1 rounded-full transition-colors"
               :class="
                 i <= strength
-                  ? ['bg-red-500', 'bg-red-500', 'bg-amber', 'bg-blue-500', 'bg-green-500'][
+                  ? ['bg-red-500', 'bg-red-500', 'bg-brand', 'bg-blue-500', 'bg-green-500'][
                       strength
                     ]
                   : 'bg-[var(--line)]'

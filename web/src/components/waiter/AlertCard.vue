@@ -104,7 +104,7 @@ function up(): void {
       <div v-if="state === 'open'" class="mt-4 flex flex-col gap-2">
         <button
           type="button"
-          class="h-14 rounded-[var(--radius-control)] bg-amber text-[16px] font-semibold text-slate-950 active:translate-y-px disabled:opacity-60"
+          class="h-14 rounded-[var(--radius-control)] bg-brand text-[16px] font-semibold text-on-brand active:translate-y-px disabled:opacity-60"
           :disabled="busy"
           data-testid="waiter-btn-accept"
           @click="emit('answer', item, 'accepted')"

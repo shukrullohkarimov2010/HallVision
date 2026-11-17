@@ -111,7 +111,7 @@ async function flag(): Promise<void> {
         <StatusBadge v-if="event.to_status" :status="event.to_status" size="sm" />
       </p>
 
-      <div class="relative aspect-video overflow-hidden rounded-[var(--radius-panel)] bg-[#0B1220]">
+      <div class="relative aspect-video overflow-hidden rounded-[var(--radius-panel)] bg-[#0a1411]">
         <video
           v-if="url"
           :src="url"
@@ -124,7 +124,7 @@ async function flag(): Promise<void> {
         />
         <div
           v-else
-          class="absolute inset-0 grid place-items-center p-6 text-center text-body text-[#b8c2d6]"
+          class="absolute inset-0 grid place-items-center p-6 text-center text-body text-[#b6c8c0]"
           role="status"
         >
           <span v-if="state === 'loading'" class="flex items-center gap-2">
@@ -144,7 +144,7 @@ async function flag(): Promise<void> {
         class="mt-3 flex items-start gap-2 text-small text-[var(--muted)]"
         data-testid="clip-log-notice"
       >
-        <span class="mt-1 size-1.5 shrink-0 rounded-full bg-amber" aria-hidden="true" />
+        <span class="mt-1 size-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
         {{ t('events.viewLogged') }}
       </p>
 

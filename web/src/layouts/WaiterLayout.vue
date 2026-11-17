@@ -90,12 +90,13 @@ function goto(to: string): void {
 <template>
   <div data-testid="layout-waiter" class="flex min-h-dvh flex-col bg-[var(--bg)]">
     <ImpersonationBanner />
-    <header
-      class="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--bg)]/92 pt-[env(safe-area-inset-top)] backdrop-blur"
-    >
-      <div class="mx-auto flex h-14 w-full max-w-xl items-center gap-3 px-4">
+    <header class="sticky top-0 z-20 bg-[var(--bg)]/92 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div class="mx-auto flex h-16 w-full max-w-xl items-center gap-3 px-4">
         <div class="min-w-0 flex-1">
-          <p class="truncate text-[16px] leading-5 font-semibold" data-testid="waiter-venue">
+          <p
+            class="truncate text-[18px] leading-6 font-extrabold tracking-[-0.02em]"
+            data-testid="waiter-venue"
+          >
             {{ venues.current?.name ?? 'HallVision' }}
           </p>
           <p
@@ -117,7 +118,7 @@ function goto(to: string): void {
       <div
         v-if="offline || outbox.count"
         role="status"
-        class="bg-amber px-4 py-2 text-center text-body font-medium text-slate-950"
+        class="bg-brand px-4 py-2 text-center text-body font-medium text-on-brand"
         data-testid="waiter-offline-banner"
       >
         <Icon name="wifiOff" :size="15" class="mr-1.5 inline align-[-3px]" />
@@ -135,7 +136,7 @@ function goto(to: string): void {
         {{ t('waiter.update') }}
         <button
           type="button"
-          class="rounded-md bg-amber px-3 py-1 font-semibold text-slate-950"
+          class="rounded-md bg-brand px-3 py-1 font-semibold text-on-brand"
           data-testid="pwa-update-apply"
           @click="applyUpdate"
         >
@@ -146,7 +147,7 @@ function goto(to: string): void {
 
     <main
       id="main"
-      class="mx-auto w-full max-w-xl flex-1 px-4 pt-4 pb-[calc(88px+env(safe-area-inset-bottom))]"
+      class="mx-auto w-full max-w-xl flex-1 px-4 pt-4 pb-[calc(96px+env(safe-area-inset-bottom))]"
       tabindex="-1"
     >
       <RouterView />
@@ -161,18 +162,16 @@ function goto(to: string): void {
           v-for="tab in tabs"
           :key="tab.to"
           type="button"
-          class="relative flex h-16 flex-col items-center justify-center gap-0.5 text-small font-medium transition-colors"
+          class="relative flex h-[72px] flex-col items-center justify-center gap-0.5 text-small font-semibold transition-colors"
           :class="active(tab.to) ? 'text-[var(--ink)]' : 'text-[var(--muted)]'"
           :aria-current="active(tab.to) ? 'page' : undefined"
           :data-testid="tab.testid"
           @click="goto(tab.to)"
         >
           <span
-            v-if="active(tab.to)"
-            class="absolute top-0 h-1 w-10 rounded-b-full bg-amber"
-            aria-hidden="true"
-          />
-          <span class="relative">
+            class="relative rounded-full px-5 py-1 transition-colors"
+            :class="active(tab.to) ? 'bg-brand-soft text-brand-strong dark:text-brand' : ''"
+          >
             <Icon :name="tab.icon" :size="24" />
             <span
               v-if="tab.badge"

@@ -27,7 +27,7 @@ function toggle(r: Role): void {
         class="h-9 rounded-full border px-3.5 text-body font-medium transition-colors"
         :class="
           model.includes(r)
-            ? 'border-amber bg-amber/15 text-[var(--ink)]'
+            ? 'border-brand bg-brand/15 text-[var(--ink)]'
             : 'border-[var(--line-strong)] text-[var(--muted)] hover:text-[var(--ink)]'
         "
         @click="toggle(r)"

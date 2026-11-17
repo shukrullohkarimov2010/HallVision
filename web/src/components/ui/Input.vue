@@ -44,7 +44,7 @@ const describedBy = computed(() =>
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <label v-if="label" :for="id" class="text-small font-medium text-[var(--ink-2)]">
+    <label v-if="label" :for="id" class="text-small font-semibold text-[var(--ink-2)]">
       {{ label }}
     </label>
     <div class="relative">
@@ -64,7 +64,7 @@ const describedBy = computed(() =>
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="describedBy"
         :data-testid="testid"
-        class="h-11 w-full rounded-[var(--radius-control)] border bg-[var(--surface)] px-3.5 text-body text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors focus:outline-none focus-visible:border-[var(--focus)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]/30 disabled:opacity-60"
+        class="h-12 w-full rounded-[var(--radius-control)] border bg-[var(--surface)] px-4 text-body text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors focus:outline-none focus-visible:border-[var(--focus)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]/30 disabled:opacity-60"
         :class="error ? 'border-red-500' : 'border-[var(--line-strong)]'"
       />
       <slot name="suffix" />

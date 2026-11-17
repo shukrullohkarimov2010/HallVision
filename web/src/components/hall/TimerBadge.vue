@@ -34,8 +34,12 @@ const hint = computed(() => {
     v-if="view"
     class="tabular inline-flex flex-col"
     :class="[
-      size === 'lg' ? 'text-[34px] leading-[40px]' : size === 'sm' ? 'text-small' : 'text-[16px]',
-      'font-semibold',
+      size === 'lg'
+        ? 'text-[38px] leading-[44px]'
+        : size === 'sm'
+          ? 'text-small'
+          : 'text-[20px] leading-6',
+      'font-extrabold tracking-[-0.02em]',
       table.status === 'waiting' ? 'animate-pulse-wait text-red-600 dark:text-red-400' : '',
     ]"
     :data-testid="`hall-timer-${table.number}`"

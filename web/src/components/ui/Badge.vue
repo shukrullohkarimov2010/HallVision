@@ -9,7 +9,7 @@ withDefaults(
 
 <template>
   <span
-    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-small font-medium whitespace-nowrap"
+    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-small font-semibold whitespace-nowrap"
     :class="{
       'bg-[var(--surface-2)] text-[var(--ink-2)]': tone === 'neutral',
       'bg-green-500/12 text-green-700 dark:text-green-400': tone === 'success',

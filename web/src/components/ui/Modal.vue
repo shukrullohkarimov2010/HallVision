@@ -35,7 +35,7 @@ useFocusTrap(panel, toRef(props, 'open'), close)
     >
       <div
         v-if="open"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+        class="fixed inset-0 z-50 flex items-end justify-center bg-[#07110e]/60 p-0 backdrop-blur-[3px] sm:items-center sm:p-6"
         @mousedown.self="close"
       >
         <div
@@ -45,7 +45,7 @@ useFocusTrap(panel, toRef(props, 'open'), close)
           :aria-labelledby="title ? titleId : undefined"
           :data-testid="testid"
           tabindex="-1"
-          class="hv-surface flex max-h-[92vh] w-full animate-rise flex-col overflow-hidden rounded-b-none sm:rounded-b-[var(--radius-panel)]"
+          class="hv-surface hv-pop hv-safe-bottom flex max-h-[92vh] w-full animate-rise flex-col overflow-hidden rounded-t-[26px] rounded-b-none sm:rounded-[var(--radius-panel)]"
           :class="{
             'sm:max-w-sm': size === 'sm',
             'sm:max-w-lg': size === 'md',
@@ -53,8 +53,8 @@ useFocusTrap(panel, toRef(props, 'open'), close)
             'sm:max-w-4xl': size === 'xl',
           }"
         >
-          <header v-if="title || dismissable" class="flex items-start gap-3 px-5 pt-5 pb-3">
-            <h2 v-if="title" :id="titleId" class="flex-1 text-title font-semibold">{{ title }}</h2>
+          <header v-if="title || dismissable" class="flex items-start gap-3 px-6 pt-6 pb-3">
+            <h2 v-if="title" :id="titleId" class="hv-title flex-1">{{ title }}</h2>
             <span v-else class="flex-1" />
             <button
               v-if="dismissable"
@@ -66,12 +66,12 @@ useFocusTrap(panel, toRef(props, 'open'), close)
               <Icon name="x" />
             </button>
           </header>
-          <div class="overflow-y-auto px-5 pb-5">
+          <div class="overflow-y-auto px-6 pb-6">
             <slot />
           </div>
           <footer
             v-if="$slots.footer"
-            class="flex flex-wrap justify-end gap-2 border-t border-[var(--line)] bg-[var(--surface-2)]/50 px-5 py-3"
+            class="flex flex-wrap justify-end gap-2 border-t border-[var(--line)] bg-[var(--surface-2)]/60 px-6 py-4"
           >
             <slot name="footer" />
           </footer>

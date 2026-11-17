@@ -105,7 +105,7 @@ async function finish(): Promise<void> {
             :class="
               c.ok
                 ? 'bg-green-500/15 text-green-600 dark:text-green-400'
-                : 'bg-amber/15 text-amber-700 dark:text-amber'
+                : 'bg-brand/15 text-amber-700 dark:text-brand'
             "
           >
             <Icon :name="c.ok ? 'check' : 'alert'" :size="14" />

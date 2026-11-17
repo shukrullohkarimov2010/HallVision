@@ -133,7 +133,7 @@ const sx = computed(() => props.scale)
           :cx="d.x"
           :cy="d.y"
           r="5"
-          :fill="dark ? '#2c3b5c' : 'var(--line-strong)'"
+          :fill="dark ? '#2f4a43' : 'var(--line-strong)'"
         />
         <path
           :d="tablePath(tb.kind, tb.layout.w, tb.layout.h)"
@@ -158,7 +158,7 @@ const sx = computed(() => props.scale)
           v-if="tb.id === selectedId"
           :d="tablePath(tb.kind, tb.layout.w + 8, tb.layout.h + 8)"
           fill="none"
-          :stroke="dark ? '#fbbf24' : '#0F172A'"
+          :stroke="dark ? '#63dac4' : '#0D1A16'"
           stroke-width="3"
         />
       </g>
@@ -172,8 +172,9 @@ const sx = computed(() => props.scale)
         <text
           text-anchor="middle"
           :y="timerText(tb) ? -4 * sx : 7 * sx"
-          :font-size="22 * sx"
-          font-weight="700"
+          :font-size="24 * sx"
+          font-weight="800"
+          letter-spacing="-0.02em"
         >
           {{ tb.number }}
         </text>
@@ -183,7 +184,7 @@ const sx = computed(() => props.scale)
           text-anchor="middle"
           :y="20 * sx"
           :font-size="17 * sx"
-          font-weight="600"
+          font-weight="700"
           :data-testid="`hall-timer-${tb.number}`"
         >
           {{ timerText(tb) }}

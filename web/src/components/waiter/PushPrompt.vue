@@ -60,7 +60,7 @@ function later(): void {
 <template>
   <Modal :open="open" size="sm" testid="push-prompt" @close="later">
     <div class="flex flex-col items-center gap-3 pt-2 text-center">
-      <span class="grid size-16 place-items-center rounded-2xl bg-amber/15 text-amber-600">
+      <span class="grid size-16 place-items-center rounded-2xl bg-brand/15 text-amber-600">
         <Icon name="bell" :size="30" />
       </span>
       <h3 class="text-title font-semibold">{{ t('waiter.push.title') }}</h3>

@@ -3,12 +3,14 @@
 
 /*
  * HallVision design tokens.
- * Status colours are fixed by docs/06-business-logic.md section 1; surfaces by docs/05-frontend.md section 6.
- * Everything else is quiet on purpose: the table statuses are the only loud colour in the product.
+ *
+ * Idea: a service pass, not a dashboard. Porcelain surfaces and one enamel-teal brand colour keep the
+ * screen calm, so the table statuses (colours fixed by docs/06 section 1) are the only loud thing on it.
+ * The table "plate" (the numbered plaque on a table stand) is the one signature element: see TablePlate.vue.
  */
 @theme {
   --font-sans:
-    'Inter', 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Onest Variable', 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
 
   --color-status-free: #22c55e;
@@ -20,24 +22,29 @@
   --color-status-unknown: #475569;
   --color-soonfree: #a855f7;
 
+  /* Warning / attention, never the brand. */
   --color-amber: #f59e0b;
   --color-amber-ink: #92400e;
-  --color-azure: #3b82f6;
+  --color-azure: #2563eb;
 
-  --radius-panel: 12px;
-  --radius-control: 10px;
+  --radius-panel: 18px;
+  --radius-control: 12px;
+  --radius-plate: 16px;
 
-  --text-title: 20px;
+  --text-display: 40px;
+  --text-display--line-height: 44px;
+  --text-title: 22px;
   --text-title--line-height: 28px;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
-  --text-small: 12px;
-  --text-small--line-height: 16px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
 
-  --animate-pulse-wait: pulse-wait 1.2s ease-in-out infinite;
+  --animate-pulse-wait: pulse-wait 1.4s ease-in-out infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-rise: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-slide-in: slide-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-ring: ring 1.6s ease-out infinite;
 
   @keyframes pulse-wait {
     0%,
@@ -45,7 +52,15 @@
       opacity: 1;
     }
     50% {
-      opacity: 0.6;
+      opacity: 0.62;
+    }
+  }
+  @keyframes ring {
+    from {
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+    }
+    to {
+      box-shadow: 0 0 0 14px rgba(239, 68, 68, 0);
     }
   }
   @keyframes shimmer {
@@ -76,33 +91,51 @@
   }
 }
 
+/* The brand follows the theme: a deep enamel on porcelain, a lit teal on the dark floor. */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+}
+
 /* Semantic surface tokens (light by default, dark under .dark). */
 :root {
-  --bg: #f8fafc;
+  --bg: #edf1ee;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --muted: #64748b;
-  --grid-dot: rgba(15, 23, 42, 0.09);
-  --focus: #2563eb;
-  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  --surface-2: #e4eae6;
+  --line: #d6ded9;
+  --line-strong: #b7c4bd;
+  --ink: #0d1a16;
+  --ink-2: #33443e;
+  --muted: #5a6b64;
+  --brand: #0b6b5d;
+  --brand-strong: #08534a;
+  --brand-soft: #d6ece6;
+  --on-brand: #ffffff;
+  --grid-dot: rgba(13, 26, 22, 0.1);
+  --focus: #0b6b5d;
+  --shadow-soft: 0 1px 0 rgba(13, 26, 22, 0.03);
+  --shadow-pop: 0 24px 48px -20px rgba(13, 26, 22, 0.38), 0 2px 6px rgba(13, 26, 22, 0.08);
   color-scheme: light;
 }
 .dark {
-  --bg: #0b1220;
-  --surface: #111a2e;
-  --surface-2: #17223a;
-  --line: #1f2b45;
-  --line-strong: #2c3b5c;
-  --ink: #e6ebf5;
-  --ink-2: #b8c2d6;
-  --muted: #8592ab;
-  --grid-dot: rgba(148, 163, 184, 0.12);
-  --focus: #fbbf24;
-  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --bg: #0a1411;
+  --surface: #111e1a;
+  --surface-2: #182923;
+  --line: #213631;
+  --line-strong: #2f4a43;
+  --ink: #e8f1ec;
+  --ink-2: #b6c8c0;
+  --muted: #8a9d94;
+  --brand: #3cc8ae;
+  --brand-strong: #63dac4;
+  --brand-soft: #123530;
+  --on-brand: #04251f;
+  --grid-dot: rgba(160, 190, 178, 0.13);
+  --focus: #63dac4;
+  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.025) inset;
+  --shadow-pop: 0 24px 56px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.04);
   color-scheme: dark;
 }
 
@@ -111,11 +144,11 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 15px;
+  line-height: 22px;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'cv11', 'ss03', 'calt';
   font-optical-sizing: auto;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Numbers that change in place never jump. */
@@ -128,9 +161,10 @@ body {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
+/* Panels sit flat on the porcelain: a hairline and a radius, no floating shadows. */
 .hv-surface {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -142,6 +176,23 @@ body {
 }
 .hv-line {
   border-color: var(--line);
+}
+.hv-pop {
+  box-shadow: var(--shadow-pop);
+}
+
+/* Headings of a page and of its sections share one voice. */
+.hv-display {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.hv-title {
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 /* The floor plan sits on a dotted drafting grid: the one place we decorate. */
@@ -155,7 +206,7 @@ body {
   background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%);
   background-size: 400% 100%;
   animation: var(--animate-shimmer);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .hv-unknown-hatch {
@@ -164,6 +215,14 @@ body {
     rgba(148, 163, 184, 0.28) 0 6px,
     transparent 6px 12px
   );
+}
+
+/* Safe areas: the Capacitor shell draws edge to edge. */
+.hv-safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.hv-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -84,11 +84,7 @@ const changed = computed(() => model.value !== props.def)
 .hv-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 6px;
-  background: linear-gradient(
-    to right,
-    var(--color-amber) var(--fill),
-    var(--line-strong) var(--fill)
-  );
+  background: linear-gradient(to right, var(--brand) var(--fill), var(--line-strong) var(--fill));
 }
 .hv-range::-moz-range-track {
   height: 6px;
@@ -98,7 +94,7 @@ const changed = computed(() => model.value !== props.def)
 .hv-range::-moz-range-progress {
   height: 6px;
   border-radius: 6px;
-  background: var(--color-amber);
+  background: var(--brand);
 }
 .hv-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -107,7 +103,7 @@ const changed = computed(() => model.value !== props.def)
   margin-top: -7px;
   border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--color-amber);
+  border: 2px solid var(--brand);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 .hv-range::-moz-range-thumb {
@@ -115,6 +111,6 @@ const changed = computed(() => model.value !== props.def)
   height: 16px;
   border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--color-amber);
+  border: 2px solid var(--brand);
 }
 </style>

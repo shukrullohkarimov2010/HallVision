@@ -216,7 +216,7 @@ function mailto(plan: string): string {
             >
               <div
                 class="h-full rounded-full transition-[width] duration-500"
-                :class="pct(m.used, m.max) >= 90 ? 'bg-status-waiting' : 'bg-amber'"
+                :class="pct(m.used, m.max) >= 90 ? 'bg-status-waiting' : 'bg-brand'"
                 :style="{ width: m.max === null ? '8%' : `${pct(m.used, m.max)}%` }"
               />
             </div>

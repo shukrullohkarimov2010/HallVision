@@ -22,7 +22,7 @@ const target = computed(() => PLAN_ORDER.find((p) => PLAN_LIMITS[p][props.featur
     class="mx-auto flex max-w-lg flex-col items-center py-16 text-center"
   >
     <span
-      class="grid size-14 place-items-center rounded-2xl bg-amber/15 text-amber-600 dark:text-amber"
+      class="grid size-14 place-items-center rounded-2xl bg-brand/15 text-amber-600 dark:text-brand"
     >
       <Icon name="lock" :size="26" />
     </span>
@@ -36,7 +36,7 @@ const target = computed(() => PLAN_ORDER.find((p) => PLAN_LIMITS[p][props.featur
     <RouterLink
       v-if="can('organization.plan')"
       to="/organization"
-      class="mt-6 inline-flex h-11 items-center rounded-[var(--radius-control)] bg-amber px-5 font-medium text-slate-950 hover:bg-amber-400"
+      class="mt-6 inline-flex h-11 items-center rounded-[var(--radius-control)] bg-brand px-5 font-medium text-on-brand hover:bg-amber-400"
       data-testid="plan-cta"
     >
       {{ t('plan.cta') }}

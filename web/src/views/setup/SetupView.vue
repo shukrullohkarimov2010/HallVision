@@ -136,9 +136,7 @@ const doneCount = computed(() => steps.value.filter((s) => s.done).length)
           <button
             type="button"
             class="group flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-left transition-colors hover:bg-[var(--surface-2)]"
-            :class="
-              step === s.id ? 'bg-[var(--surface)] shadow-[inset_0_-2px_0_var(--color-amber)]' : ''
-            "
+            :class="step === s.id ? 'bg-[var(--surface)] shadow-[inset_0_-2px_0_var(--brand)]' : ''"
             :aria-current="step === s.id ? 'step' : undefined"
             :data-testid="`setup-step-${s.id}`"
             @click="go(s.id)"
@@ -149,7 +147,7 @@ const doneCount = computed(() => steps.value.filter((s) => s.done).length)
                 s.done
                   ? 'bg-green-500 text-white'
                   : step === s.id
-                    ? 'bg-amber text-slate-950'
+                    ? 'bg-brand text-on-brand'
                     : 'bg-[var(--surface-2)] text-[var(--ink-2)]'
               "
             >

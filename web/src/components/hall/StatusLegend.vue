@@ -20,7 +20,7 @@ const { t } = useI18n()
       v-for="s in TABLE_STATUSES"
       :key="s"
       class="inline-flex items-center gap-2"
-      :class="dark ? 'text-[#b8c2d6]' : 'text-[var(--ink-2)]'"
+      :class="dark ? 'text-[#b6c8c0]' : 'text-[var(--ink-2)]'"
     >
       <span
         class="grid size-5 place-items-center rounded"
@@ -33,7 +33,7 @@ const { t } = useI18n()
     </li>
     <li
       class="inline-flex items-center gap-2"
-      :class="dark ? 'text-[#b8c2d6]' : 'text-[var(--ink-2)]'"
+      :class="dark ? 'text-[#b6c8c0]' : 'text-[var(--ink-2)]'"
     >
       <span
         class="size-5 rounded border-2 border-dashed"
