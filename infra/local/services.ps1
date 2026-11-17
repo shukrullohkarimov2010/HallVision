@@ -1,5 +1,5 @@
-# Local (no Docker) service supervisor.  Usage: .\infra\local\services.ps1 start|stop|status [name...]
-# Infra: mysql (own instance, data on $HV_TOOLS — see mysql_init.ps1), mailpit, s3 (no Redis: queues, cache and rate limits use MySQL).   App (added by later tasks): backend, queue, scheduler, reverb, ai, web.
+﻿# Local (no Docker) service supervisor.  Usage: .\infra\local\services.ps1 start|stop|status [name...]
+# Infra: mysql (own instance, data on $HV_TOOLS вЂ” see mysql_init.ps1), mailpit, s3 (no Redis: queues, cache and rate limits use MySQL).   App (added by later tasks): backend, queue, scheduler, reverb, ai, web.
 param([Parameter(Position = 0)][string]$Action = "status", [Parameter(Position = 1, ValueFromRemainingArguments)][string[]]$Names)
 . "$PSScriptRoot\env.ps1"
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -13,14 +13,15 @@ $services = [ordered]@{
     mysql     = @{ exe = "$env:HV_MYSQL_BASE\bin\mysqld.exe"; args = @("--defaults-file=`"$env:HV_TOOLS\mysql\my.ini`""); port = [int]$env:HV_MYSQL_PORT; dir = $root }
     mailpit  = @{ exe = "$env:HV_TOOLS\bin\mailpit.exe"; args = @("--smtp", "127.0.0.1:1025", "--listen", "127.0.0.1:8025", "--database", "$env:HV_TOOLS\data\mailpit\mailpit.db"); port = 8025; dir = $root }
     s3        = @{ exe = "$moto\moto_server.exe"; args = @("-H", "127.0.0.1", "-p", "9100"); port = 9100; dir = $root }
-    backend   = @{ exe = "php"; args = @("artisan", "serve", "--host=127.0.0.1", "--port=8080", "--no-reload"); port = 8080; dir = "$root\backend"; needs = "backend\artisan" }
+    backend   = @{ exe = "php"; args = @("artisan", "serve", "--host=$(if ($env:HV_BACKEND_HOST) { $env:HV_BACKEND_HOST } else { '127.0.0.1' })", "--port=8080", "--no-reload"); port = 8080; dir = "$root\backend"; needs = "backend\artisan" }
+    phone     = @{ exe = "php"; args = @("artisan", "serve", "--host=0.0.0.0", "--port=8090", "--no-reload"); port = 8090; dir = "$root\backend"; needs = "backend\artisan" }   # same API for a phone on the LAN (APK), not started by `up`
     queue     = @{ exe = "php"; args = @("artisan", "queue:work", "--queue=observations,broadcasts,notifications,default", "--tries=3", "--sleep=1"); port = 0; dir = "$root\backend"; needs = "backend\artisan" }
     scheduler = @{ exe = "php"; args = @("artisan", "schedule:work"); port = 0; dir = "$root\backend"; needs = "backend\artisan" }
     reverb    = @{ exe = "php"; args = @("artisan", "reverb:start", "--host=127.0.0.1", "--port=8081"); port = 8081; dir = "$root\backend"; needs = "backend\artisan" }
     ai        = @{ exe = "$root\ai-service\.venv\Scripts\python.exe"; args = @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8001"); port = 8001; dir = "$root\ai-service"; needs = "ai-service\.venv" }
     web       = @{ exe = "npm.cmd"; args = @("run", "dev", "--", "--host", "127.0.0.1"); port = 5173; dir = "$root\web"; needs = "web\package.json" }
 }
-$selected = @(if ($Names) { $Names } else { $services.Keys })
+$selected = @(if ($Names) { $Names } else { $services.Keys | Where-Object { $_ -ne "phone" } })   # "phone" (LAN API for the APK) only on request
 if ($Action -eq "stop") { [array]::Reverse($selected) }   # apps first, MySQL last
 
 function IsUp($n) { $pf = "$run\$n.pid"; if (-not (Test-Path $pf)) { return $false }; $p = Get-Process -Id ([int](Get-Content $pf)) -ErrorAction SilentlyContinue; return [bool]$p }
