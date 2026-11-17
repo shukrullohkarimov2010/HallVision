@@ -60,6 +60,9 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // php-fpm/CLI-server workers keep their connection between requests: a new MySQL 8 connection costs
+                // ~10 ms (authentication handshake) per request. Off by default, for web workers only (T50, docs/LOAD_REPORT.md).
+                PDO::ATTR_PERSISTENT => env('DB_PERSISTENT', false),
             ]) : [],
         ],
 

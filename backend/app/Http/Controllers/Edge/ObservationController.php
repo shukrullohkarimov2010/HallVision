@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class ObservationController extends Controller
 {
@@ -21,6 +22,44 @@ class ObservationController extends Controller
     public const FUTURE_TOLERANCE_SECONDS = 60;
 
     public const MAX_AGE_HOURS = 72;
+
+    /**
+     * Fast path of the per-item rules below for the shape the edge agent always sends (strictly typed JSON): returns true
+     * only when the full Validator would also pass, anything unusual (numeric strings, "1"/"0" booleans, odd dates)
+     * returns false and goes through the Validator as before. Building a Validator per item costs ~0.4 ms, i.e. ~9 ms
+     * per 20-item batch, more than the database work of the whole request.
+     *
+     * @param  array<array-key, mixed>  $item
+     */
+    public static function passesFastValidation(array $item): bool
+    {
+        $uuid = $item['uuid'] ?? null;
+        $occurredAt = $item['occurred_at'] ?? null;
+        $people = $item['people_count'] ?? null;
+        $staff = $item['staff_count'] ?? null;
+        $confidence = $item['confidence'] ?? null;
+        $tableware = $item['tableware'] ?? null;
+        $occluded = $item['occluded'] ?? null;
+
+        if (! is_string($uuid) || ! Str::isUuid($uuid)
+            || ! is_int($item['camera_id'] ?? null) || ! is_int($item['table_id'] ?? null)
+            || ! is_int($people) || $people < 0 || $people > 30
+            || ! is_int($staff) || $staff < 0
+            || (! is_float($confidence) && ! is_int($confidence)) || $confidence < 0 || $confidence > 1
+            || ($tableware !== null && ! is_bool($tableware))
+            || ($occluded !== null && ! is_bool($occluded))
+            || ! is_string($occurredAt)) {
+            return false;
+        }
+
+        // the `date` rule: strtotime() must understand the value and the parsed day must exist
+        if (strtotime($occurredAt) === false) {
+            return false;
+        }
+        $parsed = date_parse($occurredAt);
+
+        return checkdate((int) $parsed['month'], (int) $parsed['day'], (int) $parsed['year']);
+    }
 
     /**
      * POST /observations: validates cheaply, answers at once, processing is asynchronous (docs/03 section 10).
@@ -65,7 +104,7 @@ class ObservationController extends Controller
                 $rejected[] = ['uuid' => $uuid, 'reason' => $reason];
             };
 
-            if (! is_array($item) || Validator::make($item, $rules)->fails()) {
+            if (! is_array($item) || (! self::passesFastValidation($item) && Validator::make($item, $rules)->fails())) {
                 $reject('invalid_payload');
 
                 continue;

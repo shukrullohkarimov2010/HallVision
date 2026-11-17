@@ -8,6 +8,7 @@ use App\Services\Notifications\Channels\StubChannel;
 use App\Services\Notifications\Channels\WebPushChannel;
 use App\Support\CurrentOrganization;
 use App\Support\PermissionMatrix;
+use Dedoc\Scramble\ScrambleServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -24,6 +25,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentOrganization::class);
+
+        // OpenAPI generator (dedoc/scramble, excluded from package discovery in composer.json): it costs ~35-40 ms of
+        // boot time on every request, so it is only registered where it is used: the docs routes and the console
+        // (scramble:export, tests, route listings). All other HTTP requests, i.e. the edge/API hot path, skip it.
+        if ($this->app->runningInConsole() || $this->app->runningUnitTests() || $this->app->make('request')->is('docs/*')) {
+            $this->app->register(ScrambleServiceProvider::class);
+        }
 
         // Notification channels by type (docs/06 section 4.4); tests swap them for fakes.
         $this->app->bind('notifications.channel.fcm', FcmChannel::class);

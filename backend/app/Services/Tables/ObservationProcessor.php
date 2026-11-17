@@ -32,7 +32,7 @@ final class ObservationProcessor
      * @param  list<Observation>  $observations
      * @return array{applied: int, dropped: int, skipped: string|null}
      */
-    public function processBatch(int $tableId, array $observations, ?CarbonImmutable $now = null): array
+    public function processBatch(int $tableId, array $observations, ?CarbonImmutable $now = null, ?int $organizationId = null, ?Venue $venue = null): array
     {
         $now ??= CarbonImmutable::now();
         usort($observations, fn (Observation $a, Observation $b) => $a->occurredAt <=> $b->occurredAt);
@@ -50,7 +50,7 @@ final class ObservationProcessor
 
                 yield [$result, $now->diffInSeconds($obs->occurredAt, true) <= self::LIVE_WINDOW_SECONDS];
             }
-        }, requireActive: true);
+        }, requireActive: true, organizationId: $organizationId, venue: $venue);
 
         return $out === null ? ['applied' => 0, 'dropped' => 0, 'skipped' => 'unavailable'] : $stats + ['skipped' => null];
     }
@@ -67,26 +67,30 @@ final class ObservationProcessor
      * Generic transactional step for callers with their own transition (manual status, app actions).
      * `$step` receives the state and thresholds and returns `[TransitionResult, bool $live]` pairs (a list or a
      * generator; a generator lets later steps see the session ids assigned when earlier steps were saved).
+     * `$organizationId` and `$venue` are optional hints from callers that already loaded them (the batch job loads them
+     * once for all tables of a batch instead of one lookup per table); a venue that does not match the table is ignored.
      *
      * @param  Closure(TableFsmState, VenueThresholds): iterable<array{0: TransitionResult, 1: bool}>  $step
      * @return Table|null the refreshed table, or null if it does not exist (or is inactive and `$requireActive`)
      */
-    public function run(int $tableId, Closure $step, bool $requireActive = false): ?Table
+    public function run(int $tableId, Closure $step, bool $requireActive = false, ?int $organizationId = null, ?Venue $venue = null): ?Table
     {
-        $orgId = Tenant::withoutScope(fn () => Table::withTrashed()->whereKey($tableId)->value('organization_id'));
+        $orgId = $organizationId ?? Tenant::withoutScope(fn () => Table::withTrashed()->whereKey($tableId)->value('organization_id'));
         if ($orgId === null) {
             return null;
         }
 
         $committed = [];
-        $table = Tenant::runAs((int) $orgId, function () use ($tableId, $step, $requireActive, &$committed): ?Table {
-            return DB::transaction(function () use ($tableId, $step, $requireActive, &$committed): ?Table {
+        $table = Tenant::runAs((int) $orgId, function () use ($tableId, $step, $requireActive, $venue, &$committed): ?Table {
+            return DB::transaction(function () use ($tableId, $step, $requireActive, $venue, &$committed): ?Table {
                 $table = Table::query()->whereKey($tableId)->lockForUpdate()->first();
                 if ($table === null || ($requireActive && ! $table->is_active)) {
                     return null;
                 }
-                $venue = Venue::query()->findOrFail($table->venue_id);
-                $th = VenueThresholds::fromVenue($venue);
+                $own = $venue !== null && $venue->id === $table->venue_id && $venue->organization_id === $table->organization_id
+                    ? $venue
+                    : Venue::query()->findOrFail($table->venue_id);
+                $th = VenueThresholds::fromVenue($own);
                 $state = $this->load($table);
 
                 foreach ($step($state, $th) as [$result, $live]) {

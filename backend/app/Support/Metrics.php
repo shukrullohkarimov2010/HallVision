@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use Illuminate\Cache\DatabaseStore;
+use Illuminate\Database\MySqlConnection;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -46,11 +49,13 @@ final class Metrics
             $buckets[$slot] = ($buckets[$slot] ?? 0) + 1;
         }
 
+        $deltas = [];
         foreach ($buckets as $slot => $n) {
-            self::increment('obs_latency_slot:'.$slot, $n);
+            $deltas['obs_latency_slot:'.$slot] = $n;
         }
-        self::increment('obs_latency_sum_ms', $sumMs);
-        self::increment('obs_latency_count', count($latencies));
+        $deltas['obs_latency_sum_ms'] = $sumMs;
+        $deltas['obs_latency_count'] = count($latencies);
+        self::incrementMany($deltas);
     }
 
     /** @return array{buckets: list<int>, sum: float, count: int} cumulative bucket counts, like the Prometheus `le` series */
@@ -77,6 +82,37 @@ final class Metrics
             'sum' => (int) ($values[self::PREFIX.'obs_latency_sum_ms'] ?? 0) / 1000,
             'count' => (int) ($values[self::PREFIX.'obs_latency_count'] ?? 0),
         ];
+    }
+
+    /**
+     * Adds to several counters at once. On the database cache store that is one `INSERT ... ON DUPLICATE KEY UPDATE`
+     * statement (atomic, one commit) instead of a locking transaction per counter (select for update, update, commit
+     * = a log flush each); other stores use the generic increment.
+     *
+     * @param  array<string, int>  $deltas  counter name (without the prefix) => amount, all > 0 or 0
+     */
+    private static function incrementMany(array $deltas): void
+    {
+        $store = Cache::store()->getStore();
+        $connection = $store instanceof DatabaseStore ? $store->getConnection() : null;
+        if ($store instanceof DatabaseStore && $connection instanceof MySqlConnection) {
+            $table = config('cache.stores.'.config('cache.default').'.table', 'cache');
+            $expiration = time() + 315360000; // like Cache::forever()
+            $rows = [];
+            foreach ($deltas as $key => $by) {
+                $rows[] = ['key' => $store->getPrefix().self::PREFIX.$key, 'value' => 'i:'.$by.';', 'expiration' => $expiration];
+            }
+            $connection->table($table)->upsert($rows, ['key'], [
+                // the store keeps PHP-serialized values: an integer is `i:<n>;`
+                'value' => new Expression("CONCAT('i:', CAST(SUBSTRING(`value`, 3, CHAR_LENGTH(`value`) - 3) AS UNSIGNED) + CAST(SUBSTRING(VALUES(`value`), 3, CHAR_LENGTH(VALUES(`value`)) - 3) AS UNSIGNED), ';')"),
+            ]);
+
+            return;
+        }
+
+        foreach ($deltas as $key => $by) {
+            self::increment($key, $by);
+        }
     }
 
     private static function increment(string $key, int $by): void

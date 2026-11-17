@@ -78,3 +78,27 @@ it('records latency when a batch of observations is processed', function () {
     expect(Metrics::observationLatency()['count'])->toBe(1)
         ->and(Metrics::observationLatency()['sum'])->toBeGreaterThanOrEqual(2.0);
 });
+
+it('accumulates the latency counters on the database cache store (single upsert per batch)', function () {
+    config(['cache.default' => 'database']);
+    Cache::purge('database');
+    Cache::flush();
+
+    $queries = 0;
+    DB::listen(function () use (&$queries) {
+        $queries++;
+    });
+
+    Metrics::observeObservationLatency([0.2, 0.9, 2.5, 120.0]);
+    expect($queries)->toBe(1);
+    Metrics::observeObservationLatency([1.5, 0.0]);
+    Metrics::observeObservationLatency([]);
+
+    $latency = Metrics::observationLatency();
+    expect($latency['count'])->toBe(6)
+        ->and($latency['sum'])->toBe(125.1)
+        ->and($latency['buckets'][0])->toBe(2)   // le 0.25: 0.2 and 0.0
+        ->and($latency['buckets'][2])->toBe(3)   // le 1: + 0.9
+        ->and($latency['buckets'][3])->toBe(4)   // le 2: + 1.5
+        ->and($latency['buckets'][4])->toBe(5);  // le 3: + 2.5; 120 s only in +Inf
+});
