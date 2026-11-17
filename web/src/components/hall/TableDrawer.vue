@@ -263,7 +263,7 @@ async function sendFeedback(): Promise<void> {
             <button
               v-if="e.clip && clipsAvailable"
               type="button"
-              class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-small text-azure hover:bg-[var(--surface-2)]"
+              class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-small text-brand hover:bg-[var(--surface-2)]"
               data-testid="hall-open-clip"
               @click="clipEvent = e"
             >

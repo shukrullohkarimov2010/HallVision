@@ -361,7 +361,7 @@ function onDeleted(clipId: number): void {
                 v-if="row.data.clip"
                 name="video"
                 :size="18"
-                class="text-azure"
+                class="text-brand"
                 :aria-label="t('events.cols.clip')"
               />
             </span>

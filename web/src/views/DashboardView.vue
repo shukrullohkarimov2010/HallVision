@@ -205,7 +205,7 @@ const noDevices = computed(() => hall.loaded && hall.devices.online + hall.devic
 
       <!-- KPIs now / today -->
       <section
-        class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6"
+        class="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6"
         :aria-label="t('dashboard.kpi')"
       >
         <KpiCard
@@ -360,7 +360,7 @@ const noDevices = computed(() => hall.loaded && hall.devices.online + hall.devic
             </div>
             <RouterLink
               :to="`/venues/${venueId}/settings?tab=devices`"
-              class="mt-3 inline-block text-small font-medium text-azure underline-offset-4 hover:underline"
+              class="mt-3 inline-block text-small font-medium text-brand underline-offset-4 hover:underline"
             >
               {{ t('settings.tabs.devices') }}
             </RouterLink>

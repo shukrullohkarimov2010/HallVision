@@ -155,7 +155,7 @@ function up(): void {
         <button
           v-if="tableId"
           type="button"
-          class="ml-auto font-medium text-azure underline-offset-4 hover:underline"
+          class="ml-auto font-medium text-brand underline-offset-4 hover:underline"
           @click="emit('open', tableId)"
         >
           {{ t('waiter.openTable') }}

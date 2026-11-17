@@ -317,7 +317,7 @@ function statusTone(s: Camera['status']): 'success' | 'danger' | 'warning' | 'ne
           </Input>
           <button
             type="button"
-            class="-mt-1 self-start text-small text-azure underline-offset-4 hover:underline"
+            class="-mt-1 self-start text-small text-brand underline-offset-4 hover:underline"
             @click="showHelp = !showHelp"
           >
             {{ t('setup.step2.rtspHelp') }}
