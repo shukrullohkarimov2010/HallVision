@@ -149,9 +149,9 @@ the tools drive (`D:\hallvision-tools`, override with `HV_TOOLS`):
 1. Once: `powershell -ExecutionPolicy Bypass -File web\mobile\setup-android.ps1`. It downloads JDK 21 and the Android
    command-line tools, then shows Google's SDK licence prompt: read it and answer it yourself. It installs platform 36
    and build-tools 36.
-2. Every build: `powershell -ExecutionPolicy Bypass -File web\mobileuild-apk.ps1 -ApiUrl http://<pc-ip>:8080`.
+2. Every build: `powershell -ExecutionPolicy Bypass -File web\mobile\build-apk.ps1 -ApiUrl http://<pc-ip>:8080`.
    It builds the web bundle with that API address, runs `cap add android` the first time, `cap sync`, and
-   `gradlew assembleDebug`. The result is `D:\hallvision-toolspk\HallVision-debug.apk`.
+   `gradlew assembleDebug`. The result is `D:\hallvision-tools\apk\HallVision-debug.apk`.
 
 For a phone on the same Wi-Fi the backend must listen on all interfaces and Windows Firewall must allow the port:
 `php artisan serve --host=0.0.0.0 --port=8080`, and `CORS_ALLOWED_ORIGINS` must include `https://localhost`

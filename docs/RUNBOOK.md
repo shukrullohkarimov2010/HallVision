@@ -184,6 +184,12 @@ Contract (отдельный более поздний релиз, когда с
 
 - Образы не собирались в среде разработки (нет Docker): при первой сборке возможны правки версий базовых образов и
   списка расширений PHP в `backend/Dockerfile`.
+- Статический разбор Dockerfile/compose против структуры репозитория (2026-11-17) дал правки: `FCM_CREDENTIALS_PATH`
+  читается кодом (раньше код смотрел только `FIREBASE_CREDENTIALS`), файл ключа монтируется из `./secrets` в `/run/secrets`;
+  `ai-service` получает только `AI_SERVICE_KEY`/`LLM_*`, а не весь `.env.prod`; healthcheck `web` идёт на `https://127.0.0.1/`
+  (порт 80 только редиректит); `chown` в образе backend выполняется после `package:discover`. Не проверено без Docker: сборка
+  каждого образа, расширения PHP на `php:8.3-fpm-bookworm` (sodium входит в образ, gd/zip/gmp/intl/bcmath ставит
+  `install-php-extensions`), запуск php-fpm от `www-data`, ответ `web` на healthcheck с самоподписанным сертификатом.
 - Нагрузочные цифры (`docs/LOAD_REPORT.md`) получены на одной Windows-машине с `php -S` и MySQL; на целевом стенде
   (php-fpm + nginx) нагрузочный тест `tools/load/k6-load.js` нужно повторить и сохранить результат в тот же отчёт.
 - Очередь на таблице `jobs` рассчитана на ~50 устройств; при росте (≥ 200 устройств) переходить на Redis/SQS —

@@ -21,8 +21,8 @@ WORKDIR /var/www/backend
 COPY --from=vendor /app/vendor ./vendor
 COPY . .
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && php artisan package:discover --ansi
+    && php artisan package:discover --ansi \
+    && chown -R www-data:www-data storage bootstrap/cache
 
 COPY docker/entrypoint.sh /usr/local/bin/hv-entrypoint
 RUN chmod +x /usr/local/bin/hv-entrypoint

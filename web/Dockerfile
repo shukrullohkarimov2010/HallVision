@@ -21,8 +21,9 @@ ENV VITE_API_URL=$VITE_API_URL VITE_REVERB_APP_KEY=$VITE_REVERB_APP_KEY VITE_REV
 RUN npm run build
 
 FROM nginx:1.27-alpine
+# the plain-HTTP server only redirects to HTTPS (self-signed certificates are fine for the local check)
 RUN rm -f /etc/nginx/conf.d/default.conf
 COPY infra/nginx/hallvision.conf /etc/nginx/conf.d/hallvision.conf
 COPY --from=build /app/dist /var/www/web
 EXPOSE 80 443
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q --spider http://127.0.0.1/ || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q --spider --no-check-certificate https://127.0.0.1/ || exit 1

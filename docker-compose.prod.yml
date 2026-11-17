@@ -10,6 +10,8 @@ x-backend: &backend
   image: ${HV_REGISTRY:-hallvision}/backend:${HV_VERSION:-1.0.0}   # built once, by the `backend` service
   env_file: .env.prod
   restart: unless-stopped
+  volumes:
+    - ./secrets:/run/secrets:ro            # FCM service-account file: FCM_CREDENTIALS_PATH=/run/secrets/fcm.json
   depends_on:
     mysql: { condition: service_healthy }
   logging: &logging
@@ -62,7 +64,11 @@ services:
   ai-service:
     image: ${HV_REGISTRY:-hallvision}/ai-service:${HV_VERSION:-1.0.0}
     build: { context: ./ai-service }
-    env_file: .env.prod
+    environment:             # only what the service needs: .env.prod also holds the database, S3 and APP_KEY secrets
+      AI_SERVICE_KEY: ${AI_SERVICE_KEY:?set AI_SERVICE_KEY in .env.prod}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
     restart: unless-stopped
     expose: ["8001"]
     logging: *logging

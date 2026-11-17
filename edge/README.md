@@ -7,7 +7,7 @@ Specification: `docs/04-cv-edge.md`, edge API: `docs/03-api.md` section 10.
 ## Development
 ```
 uv venv .venv --python 3.11
-uv pip install --python .venv -e ".[dev]"
+uv pip install --python .venv -c constraints.txt -e ".[dev]"
 .venv/Scripts/python -m pytest -q        # unit tests (no GPU, cameras or network)
 .venv/Scripts/python -m pytest -m slow   # real YOLOX-s model (run tools/fetch_model.sh first)
 .venv/Scripts/python -m ruff check . && .venv/Scripts/python -m mypy src

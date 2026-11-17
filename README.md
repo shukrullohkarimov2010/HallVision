@@ -27,25 +27,29 @@ S3-совместимое хранилище, Laravel Reverb (WebSocket).
 (`make <цель>` в Makefile делегирует ему же).
 
 ### 1. Один раз: инструменты
-Инструменты и данные лежат вне репозитория, по умолчанию в `D:\hallvision-tools` (переменная `HV_TOOLS`; пути, PATH и кэши
-задаёт `infra/local/env.ps1`, он подключается автоматически).
+Инструменты и данные лежат вне репозитория, по умолчанию в `D:\hallvision-tools` (переменная `HV_TOOLS`; если диска D: нет —
+`%LOCALAPPDATA%\hallvision-tools`). Пути, PATH и кэши задаёт `infra/local/env.ps1`, он подключается автоматически; в нём же
+переопределяются `HV_PHP_DIR` и `HV_MYSQL_BASE` (по умолчанию — папки OSPanel).
 
-| Что | Где ожидается |
-|---|---|
-| PHP 8.3 (с расширениями sodium, gmp, gd, intl, zip, mbstring, pdo_mysql) | `C:\OSPanel\modules\PHP-8.3\PHP` |
-| бинарники MySQL 8.0 | `C:\OSPanel\modules\MySQL-8.0` (данные проекта — `%HV_TOOLS%\mysql`, порт 3307) |
-| composer.phar, uv, mailpit.exe | `%HV_TOOLS%\bin` |
-| Node.js 22 LTS и npm | в PATH |
-| Python 3.11 (ставит uv) | `%HV_TOOLS%\python` |
-| moto (S3-эмулятор) | venv `%HV_TOOLS%\venv-moto` |
+| Что | Где ожидается | Где взять |
+|---|---|---|
+| PHP 8.3 NTS/ZTS (папка с `php.exe` и `ext\`) | `HV_PHP_DIR` = `C:\OSPanel\modules\PHP-8.3\PHP` | OSPanel или любой zip с windows.php.net; `php.ini` с расширениями (sodium, gmp, gd, intl, zip, mbstring, pdo_mysql…) создаёт `make init` (`infra\local\setup_php.ps1`) |
+| бинарники MySQL 8.0 (`bin\mysqld.exe`) | `HV_MYSQL_BASE` = `C:\OSPanel\modules\MySQL-8.0` (данные проекта — `%HV_TOOLS%\mysql`, порт 3307) | OSPanel или MySQL 8.0 ZIP с dev.mysql.com |
+| `composer.phar`, `uv.exe`, `mailpit.exe` | `%HV_TOOLS%\bin` | getcomposer.org/composer-stable.phar; github.com/astral-sh/uv; github.com/axllent/mailpit |
+| Node.js 22 LTS и npm | в PATH | nodejs.org |
+| Python 3.11 | `%HV_TOOLS%\python` | ставит `uv` сам (`uv venv --python 3.11`) |
+| moto (S3-эмулятор) | venv `%HV_TOOLS%\venv-moto` | команда ниже |
+
+Состояние сервисов (pid-файлы) хранится в `%HV_TOOLS%\run`, поэтому на компьютере работает один стенд: вторая копия репозитория с тем же
+`HV_TOOLS` увидит чужие процессы как свои, а `make down` остановит их (порты в `infra/local/services.ps1` заданы жёстко: для второй копии нужны другой `HV_TOOLS` и правка портов).
 
 Зависимости проекта:
 ```powershell
 . .\infra\local\env.ps1
 Push-Location backend;    composer install;                                           Pop-Location
 Push-Location web;        npm ci;                                                     Pop-Location
-Push-Location edge;       uv venv .venv --python 3.11; uv pip install --python .venv -e ".[dev]";  Pop-Location
-Push-Location ai-service; uv venv .venv --python 3.11; uv pip install --python .venv -e ".[dev]";  Pop-Location
+Push-Location edge;       uv venv .venv --python 3.11; uv pip install --python .venv -c constraints.txt -e ".[dev]";  Pop-Location
+Push-Location ai-service; uv venv .venv --python 3.11; uv pip install --python .venv -c constraints.txt -e ".[dev]";  Pop-Location
 uv venv $env:HV_TOOLS\venv-moto --python 3.11; uv pip install --python $env:HV_TOOLS\venv-moto "moto[server]"
 ```
 
@@ -73,6 +77,12 @@ uv venv $env:HV_TOOLS\venv-moto --python 3.11; uv pip install --python $env:HV_T
 Отдельно: `test-backend`, `test-ai`, `test-edge`, `test-web`. Backend-тесты используют БД `hallvision_testing` и не
 рассчитаны на параллельный запуск нескольких копий.
 
+Проверка на чистой копии (`git clone`, 2026-11-17, Windows, без Docker, пустая БД и отдельный порт :8093; кэши composer/npm/uv были тёплыми,
+поэтому скачивание пакетов во время не входит): `composer install` 40 с, `init` + `migrate` + `seed-demo` 32 с, venv edge и ai-service 23 с,
+`npm ci` 58 с, `build` 12 с, `vitest` (98 тестов) 7 с, демо-цепочка `sim` → стол «waiting» через очередь — работает; backend smoke
+(98 тестов), `test-ai` (67), `test-edge` (160) — зелёные. Суммарно ≈ 6 минут работы команд при требовании ≤ 30 минут (холодная
+установка с загрузкой пакетов и инструментов не измерялась). Проверка шла на Node 24 (поддерживается, Node 22 LTS — целевая версия).
+
 ## Эквивалент для Linux/macOS и «чистой машины»
 
 Цели `make` (`init up down ps migrate seed-demo test test-backend test-ai test-edge test-web test-e2e lint sim`)
@@ -80,7 +90,8 @@ uv venv $env:HV_TOOLS\venv-moto --python 3.11; uv pip install --python $env:HV_T
 репозитории нет, `docker-compose.yml` удалён — `docs/DECISIONS.md`):
 
 ```bash
-cd backend && composer install && cp ../.env.example ../.env && php artisan key:generate   # БД MySQL 8 из .env
+cd backend && composer install && php ../infra/scripts/init.php   # .env из .env.example + секреты (APP_KEY, REVERB_*, ...), копия в backend/.env
+# в .env: DB_HOST/DB_PORT/DB_DATABASE/DB_USERNAME/DB_PASSWORD своей MySQL 8 (по умолчанию 127.0.0.1:3307); БД и пользователя создать самому
 php artisan migrate --seed && php artisan db:seed --class=DemoSeeder && php artisan demo:history --days=30
 php artisan serve --port=8080 & php artisan queue:work --queue=observations,broadcasts,notifications,default &
 php artisan schedule:work & php artisan reverb:start --port=8081 &

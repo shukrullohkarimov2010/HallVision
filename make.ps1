@@ -1,5 +1,5 @@
 # Windows/local (no Docker) equivalent of the Makefile.  Usage: .\make.ps1 <target>
-param([Parameter(Position = 0)][string]$Target = "help")
+param([Parameter(Position = 0)][string]$Target = "help", [Parameter(Position = 1, ValueFromRemainingArguments = $true)][string[]]$Rest)   # $Rest: extra arguments of a target (sim: the scenario file)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 . "$PSScriptRoot\infra\local\env.ps1"
@@ -16,6 +16,7 @@ function TestWeb { if (Has "web/package.json") { Run web { npm run test } } else
 
 switch ($Target) {
     "init" {
+        & "$PSScriptRoot\infra\local\setup_php.ps1"   # php.ini with the needed extensions (once, only if absent)
         php infra/scripts/init.php
         Svc start mysql
         & "$PSScriptRoot\infra\local\setup_db.ps1"
@@ -44,7 +45,7 @@ switch ($Target) {
         "lint ok"
     }
     # The simulator talks to the backend through the demo device (docs/04 section 12); a scenario can be passed: .\make.ps1 sim scenarios\waiting_alert.yaml
-    "sim" { $scenario = if ($args.Count -gt 0) { $args[0] } else { "scenarios\lunch_rush.yaml" }; Run tools/simulator { ..\..\edge\.venv\Scripts\python.exe sim_events.py $scenario --api $(if ($env:HV_API) { $env:HV_API } else { "http://127.0.0.1:8080" }) } }
+    "sim" { $scenario = if ($Rest.Count -gt 0) { $Rest[0] } else { "scenarios\lunch_rush.yaml" }; Run tools/simulator { ..\..\edge\.venv\Scripts\python.exe sim_events.py $scenario --api $(if ($env:HV_API) { $env:HV_API } else { "http://127.0.0.1:8080" }) } }
     "sim-video" { Run tools/simulator { ..\..\edge\.venv\Scripts\python.exe make_test_video.py --out ..\..\data\demo\hall.mp4 } }
     default { "Targets: init up down ps migrate seed-demo test test-backend test-ai test-edge test-web test-e2e lint sim sim-video" }
 }

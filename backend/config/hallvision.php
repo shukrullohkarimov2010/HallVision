@@ -36,7 +36,8 @@ return [
 
     // Push channels (docs/06 section 4.4). Empty values: the channel is skipped and the row is marked suppressed.
     'notifications' => [
-        'fcm_credentials' => env('FIREBASE_CREDENTIALS'),
+        // docs/01 names the variable FCM_CREDENTIALS_PATH; FIREBASE_CREDENTIALS is the older spelling and still wins
+        'fcm_credentials' => env('FIREBASE_CREDENTIALS', env('FCM_CREDENTIALS_PATH')),
         'vapid' => [
             'public_key' => env('VAPID_PUBLIC_KEY'),
             'private_key' => env('VAPID_PRIVATE_KEY'),
