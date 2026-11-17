@@ -78,7 +78,7 @@ def scan(root: Path) -> list[str]:
     findings: list[str] = []
     for rel in tracked_files(root):
         name = rel.rsplit("/", 1)[-1]
-        if name == ".env" or (name.startswith(".env.") and name not in {".env.example", ".env.testing.example"}):
+        if name == ".env" or (name.startswith(".env.") and not name.endswith(".example")):
             findings.append(f"{rel}: a real env file is tracked by git")
             continue
         if Path(rel).suffix.lower() in SKIP_SUFFIXES or name in {"package-lock.json", "composer.lock", "uv.lock"}:

@@ -7,6 +7,7 @@ use App\Models\Table;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\Tenant;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\TenantEndpoints;
 
@@ -126,5 +127,51 @@ describe('every registered tenant endpoint', function () {
             ->all();
 
         expect($missing)->toBe([]);
+    });
+});
+
+describe('endpoints without an object id in the path', function () {
+    it('does not expose organization A to a user of organization B', function () {
+        [$orgA, $userA] = orgWithOwner('A');
+        [$orgB, $userB] = orgWithOwner('B');
+        $ids = Tenant::withoutScope(fn () => TenantEndpoints::seed($orgA));
+        $venueB = Tenant::withoutScope(fn () => Venue::factory()->create(['organization_id' => $orgB->id]));
+
+        $venues = $this->getJson('/api/v1/venues', bearer($userB))->assertOk()->json('data');
+        expect(collect($venues)->pluck('id')->all())->toBe([$venueB->id]);
+        $this->getJson('/api/v1/organization', bearer($userB))->assertOk()->assertJsonPath('data.id', $orgB->id);
+        expect(collect($this->getJson('/api/v1/notifications', bearer($userB))->assertOk()->json('data'))->pluck('id')->all())->not->toContain($ids['notification']);
+        expect(collect($this->getJson('/api/v1/team', bearer($userB))->assertOk()->json('data'))->pluck('id')->all())->not->toContain($ids['membership']);
+        $this->getJson('/api/v1/audit-logs', bearer($userB))->assertOk();
+    });
+
+    it('rejects a venue_id of another organization in a request body without creating anything', function (string $uri, array $body) {
+        [$orgA] = orgWithOwner('A');
+        [, $userB] = orgWithOwner('B');
+        $ids = Tenant::withoutScope(fn () => TenantEndpoints::seed($orgA));
+        $body = json_decode(strtr(json_encode($body), ['"{venue}"' => (string) $ids['venue']]), true);
+
+        // 404 (looked up by id) or 422 (`exists` rule scoped to the organization): never a success.
+        $status = $this->postJson("/api/v1/$uri", $body, bearer($userB))->getStatusCode();
+        expect($status)->toBeIn([404, 422]);
+        expect(DB::table('invitations')->count())->toBe(0);
+    })->with([
+        'invitations' => ['invitations', ['email' => 'x@example.com', 'role' => 'waiter', 'venue_id' => '{venue}']],
+        'ai-reports/generate' => ['ai-reports/generate', ['venue_id' => '{venue}', 'period_type' => 'daily', 'period_start' => '2026-11-15']],
+    ]);
+});
+
+describe('super admin routes', function () {
+    it('answers 403 on every /admin route to organization roles and 401 to anonymous callers', function () {
+        [$orgA, $owner] = orgWithOwner('A');
+        $routes = collect(Route::getRoutes()->getRoutes())
+            ->filter(fn ($r) => str_starts_with($r->uri(), 'api/v1/admin/'))
+            ->flatMap(fn ($r) => collect($r->methods())->reject(fn ($m) => in_array($m, ['HEAD', 'OPTIONS']))->map(fn ($m) => [$m, '/'.preg_replace('/\{\w+\}/', '1', $r->uri())]));
+        expect($routes->count())->toBeGreaterThanOrEqual(7);
+
+        foreach ($routes as [$method, $uri]) {
+            $this->json($method, $uri, [], bearer($owner))->assertForbidden();
+            $this->json($method, $uri)->assertUnauthorized();
+        }
     });
 });

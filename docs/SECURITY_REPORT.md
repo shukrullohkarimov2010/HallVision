@@ -4,36 +4,38 @@
 
 ## Итог
 
-Все пункты чек-листа закрыты автоматическими тестами или проверками в `make lint` / `make test`. Аудит зависимостей
-(composer, npm, pip) — **0 известных уязвимостей**. Сканер секретов по файлам git — **0 находок**.
+Все 11 пунктов чек-листа §7 подтверждены тестами (таблица ниже; доказательства перепроверены прогоном 2026-11-17, не взяты из прежней версии отчёта). Аудит зависимостей (composer, npm, pip-audit по venv edge и ai-service) — **0 известных уязвимостей, High/Critical нет**. Сканер секретов по файлам git — **0 находок**.
+Повторная проверка 2026-11-17 нашла и закрыла три пробела: (1) в nginx `location /` с собственными `add_header` не наследовал `Referrer-Policy` и `Permissions-Policy` — добавлены, проверяет `tools/security/tests/test_nginx_conf.py`; (2) не было HTTP-теста «роль × маршрут» — добавлен `RoutePermissionsTest`; (3) сканер секретов ложно срабатывал на отслеживаемый `.env.prod.example` — исправлен, тест `test_tracked_env_files`.
 
-## Чек-лист §7
+## Чек-лист §7 — пункт за пунктом
 
-| Пункт | Статус | Чем подтверждено |
-|---|---|---|
-| Пароли: хэш bcrypt, политика ≥ 10 символов (буквы + цифры) | ✅ | `RegisterRequest`, `ResetPasswordRequest`, `UpdateMeRequest`; `AuthTest` |
-| Защита от перебора: 5 неудачных попыток / 15 мин (вход и шаг 2FA) | ✅ | `LoginThrottle`; `AuthTest` «блокировка после 5 попыток» |
-| 2FA обязательна для `owner` и супер-админа | ✅ | `EnsureTwoFactor` (`2fa`) на арендных и `/admin` маршрутах, `TwoFactorPolicy`; отключить 2FA этим ролям нельзя (403 `two_factor_required`); `SecurityTest` «mandatory 2FA …» (6 тестов) |
-| Все маршруты API за `auth:sanctum` / `auth:edge`, кроме белого списка | ✅ | `EdgeDeviceTest` «puts every API route behind auth…» |
-| IDOR / мультиарендность: чужая организация → 404 | ✅ | `BelongsToOrganization` + `TenancyIsolationTest`; реестр `tests/Support/TenantEndpoints.php` — guard-тест падает, если новый эндпоинт не зарегистрирован |
-| RTSP-пароли не попадают в ответы, ошибки 422, журнал аудита и логи | ✅ | хранение `rtsp_url_encrypted` (шифрование Laravel), в API только `rtsp_url_masked`; `CameraTest`, `SecurityTest` «RTSP credentials never leave the server» (ответы 201/200/422, `/audit-logs`, перехват всех записей лога); edge — маскирование в `logging_setup.py` + pytest |
-| Pre-signed URL живут ≤ 5 мин (GET) | ✅ | `snapshot_ttl`/`clip_url_ttl` = 300 с; `CameraTest`, `ClipTest` |
-| Rate limit: API 120/мин на пользователя, auth 30/мин на IP, edge 600/мин на устройство, активация 10/мин | ✅ | `AppServiceProvider`; `SecurityTest` (121-й запрос → 429 `rate_limited` + `Retry-After`), `AuthTest`, `EdgeDeviceTest` |
-| Заголовки безопасности | ✅ | `SecurityHeaders` (nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, CSP `default-src 'none'; frame-ancestors 'none'` для API, HSTS на HTTPS, Permissions-Policy) + `infra/nginx/hallvision.conf` (TLS 1.2/1.3, HSTS, CSP для SPA); `SecurityTest` |
-| CORS только для доверенных источников | ✅ | `config/cors.php` ← `CORS_ALLOWED_ORIGINS` (через запятую), без cookies (`supports_credentials=false`); `SecurityTest` (чужой Origin не получает `Access-Control-Allow-Origin`) |
-| Загрузки: только через pre-signed PUT, проверка типа/размера | ✅ | снимки `image/jpeg` ≤ 500 KB, клипы ≤ 100 MB, проверка размера после загрузки (`SnapshotStorage`, `ClipStorage`); nginx `client_max_body_size 2m` для API |
-| Имперсонация супер-админа пишется в аудит | ✅ | `AdminController::impersonate` → `audit_logs`; `AdminApiTest` |
-| Секреты только в `.env`, `.env.example` без значений | ✅ | `tools/security/secret_scan.py` в `make lint` + pytest `tools/security/tests` в `make test` |
-| Токены edge / Sanctum не логируются | ✅ | токены хранятся хэшем; сканер секретов ищет `id|token` вне тестов |
+Команды: `cd backend && php artisan test --filter=<имя>` (Pest), `cd tools/security && ..\..\edge\.venv\Scripts\python.exe -m pytest -q tests`.
 
-## Аудит зависимостей (2026-11-16)
+| № | Пункт чек-листа | Доказательство (тест / команда) | Результат |
+|---|---|---|---|
+| 1a | Пароли хэшируются (bcrypt), политика ≥ 10 символов, буквы + цифры | `SecurityTest › stores passwords as bcrypt hashes and enforces the policy…` (8 символов, без цифр, без букв — 422; 10 — ок; хэш `$2y$`); `AuthTest › rejects weak passwords and duplicate emails` | пройден |
+| 1b | Блокировка brute-force (5 попыток / 15 мин, шаг 2FA) | `AuthTest › locks out after 5 failed attempts, even for the correct password`, `… locks the second step after repeated wrong codes` | пройден |
+| 1c | 2FA обязательна owner / SA | `SecurityTest › mandatory 2FA for owners and super admins` (6 тестов: блок после льготного периода, SA без 2FA на `/admin`, нельзя отключить) | пройден |
+| 2 | Все маршруты за `auth:sanctum` / `auth:edge`, кроме белого списка | `EdgeDeviceTest › puts every API route behind auth:sanctum or auth:edge except the public whitelist` (перечисляет `Route::getRoutes()`); `TenancyIsolationTest › super admin routes` (401 анониму на `/admin`) | пройден |
+| 3 | IDOR: чужая организация → 404 на каждом маршруте; роль без права → 403 | `TenancyIsolationTest` (70 маршрутов с id + маршруты без id + `X-Organization-Id` + `/admin`), guard реестра; `RoutePermissionsTest` (79 маршрутов × 5 ролей, guard по `Route::getRoutes()`); `PermissionMatrixTest` | пройден |
+| 4 | RTSP-пароли не попадают в ответы, ошибки 422, аудит, логи (и Sentry) | `SecurityTest › does not echo the RTSP URL in validation errors, responses or logs` (ответы 201/200/422, `/audit-logs`, перехват всех записей лога); edge: pytest маскирования в `logging_setup.py`. Sentry в проекте не подключён — не применимо | пройден |
+| 5 | Pre-signed URL ≤ 5 мин; загрузка клипа проверяет принадлежность устройства | `CameraTest` (снимок, `X-Amz-Expires` ≤ 300), `ClipTest › gives a 5-minute pre-signed link…`, `ClipTest › refuses while nothing has been uploaded and for other devices` (чужое устройство → 404) | пройден |
+| 6 | Rate limits: API 120/мин на пользователя, auth 30/мин на IP, edge 600/мин на устройство, активация 10/мин | `SecurityTest › rate limits the authenticated API at 120 requests per minute`, `… rate limits the public auth endpoints at 30 requests per minute per IP`; `EdgeDeviceTest › rate-limits a device at 600 requests per minute…`, `… rate-limits activation attempts per IP` (429 `rate_limited`, `Retry-After`) | пройден |
+| 7 | Заголовки безопасности на nginx; CORS ограничен | `SecurityTest › sends security headers on API responses`, `… answers CORS preflight only for allowed origins`; `tools/security/tests/test_nginx_conf.py` (HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy на сервере и в каждом `location` со своими `add_header`; TLS 1.2/1.3; `client_max_body_size 2m`; редирект на https) | пройден |
+| 8 | Загрузки только через pre-signed URL; MIME и размер ограничены | `ClipTest › rejects a file that is not an MP4 or is too big, and removes it`; `CameraTest › completes the round trip through real object storage and rejects bad uploads` (не JPEG и > 500 КБ → 422 на `complete`, файл удаляется); nginx `client_max_body_size 2m` | пройден |
+| 9 | Impersonate пишет аудит и недоступен для SA | `AdminApiTest › impersonates a user for 30 minutes with audit, never a super admin` (токен 30 мин, `audit_logs`, SA → 403) | пройден |
+| 10 | `composer audit`, `npm audit --omit=dev`, `pip-audit` без High/Critical | см. «Аудит зависимостей» | пройден |
+| 11 | Секретов в git нет | `python tools/security/secret_scan.py` → `secret scan: 0 finding(s)`; `make lint`; `tools/security/tests/test_secret_scan.py` | пройден |
+| 12 | Токены edge / Sanctum не логируются и хранятся хэшем | `SecurityTest › never writes API or device tokens to the log and stores only their hashes`; сканер ищет `id\|token` вне тестов | пройден |
+
+## Аудит зависимостей (2026-11-17)
 
 | Компонент | Команда | Результат |
 |---|---|---|
 | backend (PHP) | `composer audit --locked` | No security vulnerability advisories found |
 | web (npm, prod) | `npm audit --omit=dev` | found 0 vulnerabilities |
-| edge (Python) | `pip-audit --path edge/.venv/Lib/site-packages` | No known vulnerabilities found (59 пакетов) |
-| ai-service (Python) | `pip-audit --path ai-service/.venv/Lib/site-packages` | No known vulnerabilities found (43 пакета) |
+| edge (Python) | `pip-audit --path edge/.venv/Lib/site-packages` (pip-audit из временного venv на D:, не из venv проекта) | No known vulnerabilities found (собственный пакет `hallvision-edge` не на PyPI — пропущен) |
+| ai-service (Python) | `pip-audit --path ai-service/.venv/Lib/site-packages` | No known vulnerabilities found (`hallvision-ai-service` пропущен по той же причине) |
 
 Лицензии: GPL/AGPL-зависимостей нет (детектор — YOLOX, Apache-2.0; Ultralytics не используется).
 

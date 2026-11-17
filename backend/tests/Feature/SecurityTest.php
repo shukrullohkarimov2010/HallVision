@@ -8,6 +8,7 @@ use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\User;
 use App\Models\Venue;
+use App\Services\Edge\DeviceActivation;
 use App\Support\Tenant;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
@@ -141,5 +142,53 @@ describe('RTSP credentials never leave the server', function () {
         $this->patchJson("/api/v1/cameras/{$id}", ['rtsp_url' => 'rtsp://admin:Other-Secret@10.1.2.3/live'], $h)->assertOk();
 
         expect(implode("\n", $logged))->not->toContain('Sup3r-Secret')->not->toContain('Other-Secret');
+    });
+});
+
+describe('passwords and tokens', function () {
+    it('stores passwords as bcrypt hashes and enforces the policy (>= 10 characters, letters and digits)', function () {
+        $register = fn (string $password) => $this->postJson('/api/v1/auth/register', [
+            'name' => 'Aidar', 'email' => 'p'.md5($password).'@example.kz', 'password' => $password,
+            'organization_name' => 'Cafe', 'country' => 'KZ', 'timezone' => 'Asia/Almaty',
+        ]);
+
+        $register('abc12345')->assertStatus(422)->assertJsonValidationErrorFor('password', 'error.details');       // 8 characters
+        $register('abcdefghijkl')->assertStatus(422)->assertJsonValidationErrorFor('password', 'error.details');    // no digits
+        $register('1234567890123')->assertStatus(422)->assertJsonValidationErrorFor('password', 'error.details');   // no letters
+        $register('abcde12345')->assertCreated();                                                                    // exactly 10
+
+        $hash = (string) DB::table('users')->orderByDesc('id')->value('password');
+        expect($hash)->toStartWith('$2y$')->and(password_verify('abcde12345', $hash))->toBeTrue()->and($hash)->not->toContain('abcde12345');
+    });
+
+    it('rate limits the public auth endpoints at 30 requests per minute per IP', function () {
+        for ($i = 0; $i < 30; $i++) {
+            $this->postJson('/api/v1/auth/password/forgot', ['login' => "nobody$i@example.kz"])->assertNoContent();
+        }
+        $this->postJson('/api/v1/auth/password/forgot', ['login' => 'nobody@example.kz'])->assertStatus(429)->assertJsonPath('error.code', 'rate_limited');
+    });
+
+    it('never writes API or device tokens to the log and stores only their hashes', function () {
+        $logged = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $e) use (&$logged) {
+            $logged[] = $e->message.' '.json_encode($e->context);
+        });
+        [$user, $org, $venue] = secMember(Role::Owner);
+
+        $api = $user->createToken('t')->plainTextToken;
+        $this->getJson('/api/v1/organization', ['Authorization' => 'Bearer '.$api, 'X-Organization-Id' => (string) $org->id])->assertOk();
+        $this->getJson('/api/v1/organization', ['Authorization' => 'Bearer '.$api.'x'])->assertUnauthorized();
+
+        $device = Tenant::withoutScope(fn () => EdgeDevice::factory()->create(['venue_id' => $venue->id, 'organization_id' => $org->id]));
+        $code = app(DeviceActivation::class)->issueCode($device);
+        $token = $this->postJson('/api/edge/v1/activate', ['activation_code' => $code])->assertOk()->json('data.device_token');
+        $this->getJson('/api/edge/v1/config', ['Authorization' => 'Bearer '.$token])->assertOk();
+        $this->getJson('/api/edge/v1/config', ['Authorization' => 'Bearer '.$token.'x'])->assertUnauthorized();
+
+        $log = implode("\n", $logged);
+        expect($log)->not->toContain($token)->not->toContain(explode('|', $api, 2)[1]);
+        // at rest: device token as sha256, Sanctum token as hash; the plain text is nowhere in the table
+        expect(DB::table('edge_devices')->where('id', $device->id)->value('token_hash'))->toBe(hash('sha256', $token));
+        expect(DB::table('personal_access_tokens')->where('tokenable_id', $user->id)->value('token'))->not->toBe(explode('|', $api, 2)[1]);
     });
 });

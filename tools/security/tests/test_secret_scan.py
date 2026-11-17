@@ -31,3 +31,13 @@ def test_env_example_values() -> None:
 
 def test_repository_is_clean() -> None:
     assert secret_scan.scan(Path(__file__).resolve().parents[3]) == []
+
+
+def test_tracked_env_files(tmp_path: Path) -> None:
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for name in [".env.example", ".env.prod.example", ".env.testing.example", ".env.production"]:
+        (tmp_path / name).write_text("APP_NAME=x\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    assert secret_scan.scan(tmp_path) == [".env.production: a real env file is tracked by git"]
