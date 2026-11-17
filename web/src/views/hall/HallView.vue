@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import type { Table, TableStatus, Zone } from '@/api/types'
 import { zonesApi } from '@/api/venues'
 import AlertBanner from '@/components/hall/AlertBanner.vue'
+import CameraView from '@/components/hall/CameraView.vue'
 import ConnectionIndicator from '@/components/hall/ConnectionIndicator.vue'
 import FloorPlan from '@/components/hall/FloorPlan.vue'
 import HallSummaryBar from '@/components/hall/HallSummaryBar.vue'
@@ -34,16 +35,24 @@ const venueId = computed(() => Number(route.params.id))
 const { reload } = useVenueRealtime(venueId, { alerts: can('rules.manage', venueId.value) })
 
 const VIEW_KEY = 'hv_hall_view'
-const view = ref<'plan' | 'list'>(
+type HallMode = 'plan' | 'list' | 'camera'
+/** The camera picture shows the hall itself, so it is limited to those who manage the venue's devices. */
+const cameraAllowed = computed(() => can('venue.devices', venueId.value))
+const modes = computed<HallMode[]>(() =>
+  cameraAllowed.value ? ['plan', 'list', 'camera'] : ['plan', 'list'],
+)
+const view = ref<HallMode>(
   (() => {
     try {
-      return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'plan'
+      const v = localStorage.getItem(VIEW_KEY)
+      return v === 'list' || v === 'camera' ? v : 'plan'
     } catch {
       return 'plan'
     }
   })(),
 )
-function setView(v: 'plan' | 'list'): void {
+if (view.value === 'camera' && !cameraAllowed.value) view.value = 'plan'
+function setView(v: HallMode): void {
   view.value = v
   try {
     localStorage.setItem(VIEW_KEY, v)
@@ -111,7 +120,7 @@ function toggleStatus(s: TableStatus): void {
         class="inline-flex rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface)] p-0.5 text-small"
       >
         <button
-          v-for="v in ['plan', 'list'] as const"
+          v-for="v in modes"
           :key="v"
           type="button"
           role="radio"
@@ -181,6 +190,13 @@ function toggleStatus(s: TableStatus): void {
           @select="selectedId = $event.id"
         />
       </section>
+      <CameraView
+        v-else-if="view === 'camera'"
+        :venue-id="venueId"
+        :tables="hall.active"
+        :selected-id="selectedId"
+        @select="selectedId = $event.id"
+      />
       <section
         v-else
         class="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3"

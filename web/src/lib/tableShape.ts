@@ -7,18 +7,13 @@ import type { Layout, TableKind } from '@/api/types'
 export function tablePath(kind: TableKind, w: number, h: number): string {
   const hw = w / 2
   const hh = h / 2
-  if (kind === 'bar') {
-    // a bar counter segment: a thick arc bulging up
-    const t = Math.min(h * 0.55, w / 3)
-    return [
-      `M ${-hw} ${hh}`,
-      `A ${hw} ${h} 0 0 1 ${hw} ${hh}`,
-      `L ${hw - t} ${hh}`,
-      `A ${Math.max(hw - t, 1)} ${Math.max(h - t, 1)} 0 0 0 ${-hw + t} ${hh}`,
-      'Z',
-    ].join(' ')
-  }
-  const r = kind === 'sofa' ? Math.min(w, h) / 2 : Math.min(14, Math.min(w, h) / 4)
+  // a bar counter is a long capsule, a sofa a softer one, a table a rounded rectangle
+  const r =
+    kind === 'bar'
+      ? Math.min(w, h) * 0.42
+      : kind === 'sofa'
+        ? Math.min(w, h) / 2
+        : Math.min(12, Math.min(w, h) / 4)
   return [
     `M ${-hw + r} ${-hh}`,
     `H ${hw - r}`,

@@ -3,7 +3,14 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Table, TableStatus } from '@/api/types'
 import Icon from '@/components/ui/Icon.vue'
-import { STATUS_COLOR, STATUS_ICON, STATUS_INK, SOON_FREE_COLOR } from '@/lib/status'
+import {
+  STATUS_COLOR,
+  STATUS_ICON,
+  STATUS_INK,
+  SOON_FREE_COLOR,
+  statusSolid,
+  statusTint,
+} from '@/lib/status'
 import { formatDuration } from '@/lib/time'
 import { timerView } from '@/lib/timer'
 import { layoutTransform, seatDots, tablePath } from '@/lib/tableShape'
@@ -11,7 +18,7 @@ import { layoutTransform, seatDots, tablePath } from '@/lib/tableShape'
 /**
  * The hall: an SVG canvas on the editor's 1000x1000 layout coordinates (05 §3.3). Every table shows
  * number, timer and a status icon (status is never colour alone); `soon_free` adds a violet dashed outline
- * with a "next" tag, `unknown` is hatched, `waiting` pulses (disabled by prefers-reduced-motion).
+ * with a "next" tag, `unknown` is a dashed outline, `waiting` pulses (disabled by prefers-reduced-motion).
  */
 const props = withDefaults(
   defineProps<{
@@ -87,16 +94,6 @@ const sx = computed(() => props.scale)
     preserveAspectRatio="xMidYMid meet"
   >
     <defs>
-      <pattern
-        id="hall-hatch"
-        width="12"
-        height="12"
-        patternUnits="userSpaceOnUse"
-        patternTransform="rotate(-45)"
-      >
-        <rect width="12" height="12" fill="#475569" />
-        <rect width="6" height="12" fill="rgba(148,163,184,0.35)" />
-      </pattern>
       <pattern id="hall-dots" width="20" height="20" patternUnits="userSpaceOnUse">
         <circle cx="1" cy="1" r="1" :fill="dark ? 'rgba(148,163,184,0.16)' : 'var(--grid-dot)'" />
       </pattern>
@@ -127,54 +124,54 @@ const sx = computed(() => props.scale)
       @keydown.space.prevent="emit('select', tb)"
     >
       <g :class="tb.status === 'waiting' ? 'animate-pulse-wait' : ''">
-        <circle
+        <!-- chairs: small rounded seats tucked against the table edge -->
+        <rect
           v-for="(d, i) in seatDots(tb.seats, tb.layout.w, tb.layout.h)"
           :key="i"
-          :cx="d.x"
-          :cy="d.y"
-          r="5"
+          :x="Math.abs(d.y) > tb.layout.h / 2 - 1 ? d.x - 11 : d.x - 4 + (d.x < 0 ? 3 : -3)"
+          :y="Math.abs(d.y) > tb.layout.h / 2 - 1 ? d.y - 4 + (d.y < 0 ? 3 : -3) : d.y - 11"
+          :width="Math.abs(d.y) > tb.layout.h / 2 - 1 ? 22 : 8"
+          :height="Math.abs(d.y) > tb.layout.h / 2 - 1 ? 8 : 22"
+          rx="4"
           :fill="dark ? '#2f4a43' : 'var(--line-strong)'"
         />
         <path
-          :d="tablePath(tb.kind, tb.layout.w, tb.layout.h)"
-          :fill="STATUS_COLOR[tb.status]"
-          :fill-opacity="tb.status === 'unknown' ? 0.55 : 1"
-        />
-        <path
-          v-if="tb.status === 'unknown'"
-          :d="tablePath(tb.kind, tb.layout.w, tb.layout.h)"
-          fill="url(#hall-hatch)"
-          fill-opacity="0.6"
-        />
-        <path
           v-if="tb.soon_free"
-          :d="tablePath(tb.kind, tb.layout.w + 14, tb.layout.h + 14)"
+          :d="tablePath(tb.kind, tb.layout.w + 16, tb.layout.h + 16)"
           fill="none"
           :stroke="SOON_FREE_COLOR"
-          stroke-width="3.5"
-          stroke-dasharray="9 6"
+          stroke-width="2.5"
+          stroke-dasharray="8 6"
+        />
+        <!-- the table top: tinted with a ring in the status colour; solid only while a waiter is wanted -->
+        <path
+          :d="tablePath(tb.kind, tb.layout.w, tb.layout.h)"
+          :style="{
+            fill: statusSolid(tb.status) ? STATUS_COLOR[tb.status] : statusTint(tb.status),
+            stroke: STATUS_COLOR[tb.status],
+          }"
+          :stroke-width="statusSolid(tb.status) ? 0 : 3"
+          :stroke-dasharray="tb.status === 'unknown' ? '7 5' : undefined"
+          :opacity="tb.status === 'unknown' ? 0.75 : 1"
         />
         <path
           v-if="tb.id === selectedId"
-          :d="tablePath(tb.kind, tb.layout.w + 8, tb.layout.h + 8)"
+          :d="tablePath(tb.kind, tb.layout.w + 12, tb.layout.h + 12)"
           fill="none"
           :stroke="dark ? '#63dac4' : '#0D1A16'"
-          stroke-width="3"
+          stroke-width="2.5"
         />
       </g>
 
       <!-- upright content -->
-      <g
-        :transform="`rotate(${-tb.layout.rotation})`"
-        pointer-events="none"
-        :fill="STATUS_INK[tb.status]"
-      >
+      <g :transform="`rotate(${-tb.layout.rotation})`" pointer-events="none">
         <text
           text-anchor="middle"
-          :y="timerText(tb) ? -4 * sx : 7 * sx"
+          :y="timerText(tb) ? -3 * sx : 8 * sx"
           :font-size="24 * sx"
           font-weight="800"
           letter-spacing="-0.02em"
+          :style="{ fill: statusSolid(tb.status) ? STATUS_INK[tb.status] : 'var(--ink)' }"
         >
           {{ tb.number }}
         </text>
@@ -182,29 +179,38 @@ const sx = computed(() => props.scale)
           v-if="timerText(tb)"
           class="tabular"
           text-anchor="middle"
-          :y="20 * sx"
-          :font-size="17 * sx"
+          :y="21 * sx"
+          :font-size="16 * sx"
           font-weight="700"
+          :style="{ fill: statusSolid(tb.status) ? STATUS_INK[tb.status] : 'var(--ink-2)' }"
           :data-testid="`hall-timer-${tb.number}`"
         >
           {{ timerText(tb) }}
         </text>
+        <!-- status chip: colour + icon + (in the drawer and list) the word -->
         <g :data-testid="`hall-status-${tb.number}`" :data-status="tb.status">
           <title>{{ t(`hall.status.${tb.status}`) }}</title>
+          <circle
+            :cx="-tb.layout.w / 2 + 15 * sx"
+            :cy="-tb.layout.h / 2 + 15 * sx"
+            :r="10 * sx"
+            :fill="STATUS_COLOR[tb.status]"
+          />
           <Icon
             :name="STATUS_ICON[tb.status]"
-            :size="16 * sx"
-            :x="-tb.layout.w / 2 + 6"
-            :y="-tb.layout.h / 2 + 6"
+            :size="13 * sx"
+            :x="-tb.layout.w / 2 + 15 * sx - 6.5 * sx"
+            :y="-tb.layout.h / 2 + 15 * sx - 6.5 * sx"
             :style="{ color: STATUS_INK[tb.status] }"
           />
         </g>
         <text
-          :x="tb.layout.w / 2 - 7"
-          :y="-tb.layout.h / 2 + 7 + 11 * sx"
+          :x="tb.layout.w / 2 - 10"
+          :y="-tb.layout.h / 2 + 10 + 11 * sx"
           text-anchor="end"
           :font-size="11 * sx"
-          opacity="0.85"
+          font-weight="600"
+          :style="{ fill: statusSolid(tb.status) ? STATUS_INK[tb.status] : 'var(--muted)' }"
         >
           {{ tb.seats }}
         </text>
@@ -213,7 +219,7 @@ const sx = computed(() => props.scale)
       <g v-if="tb.soon_free" :transform="`rotate(${-tb.layout.rotation})`" pointer-events="none">
         <rect
           :x="-34 * sx"
-          :y="-tb.layout.h / 2 - 30 * sx"
+          :y="-tb.layout.h / 2 - 32 * sx"
           :width="68 * sx"
           :height="18 * sx"
           :rx="9 * sx"
@@ -221,7 +227,7 @@ const sx = computed(() => props.scale)
         />
         <text
           text-anchor="middle"
-          :y="-tb.layout.h / 2 - 17 * sx"
+          :y="-tb.layout.h / 2 - 19 * sx"
           :font-size="11 * sx"
           font-weight="600"
           fill="#fff"

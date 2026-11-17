@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { TableStatus } from '@/api/types'
-import { STATUS_COLOR, STATUS_INK } from '@/lib/status'
+import { STATUS_COLOR, STATUS_INK, statusSolid, statusTint } from '@/lib/status'
 
 /**
  * The table plate: the numbered plaque of a table stand, filled with the status colour. It is the one
@@ -17,7 +17,7 @@ const long = computed(() => props.number.length > 3)
 
 <template>
   <span
-    class="tabular relative grid shrink-0 place-items-center rounded-[var(--radius-plate)] leading-none font-extrabold tracking-[-0.03em]"
+    class="tabular relative grid shrink-0 place-items-center rounded-[14px] leading-none font-extrabold tracking-[-0.03em]"
     :class="[
       size === 'sm'
         ? 'size-11 text-[18px]'
@@ -28,7 +28,15 @@ const long = computed(() => props.number.length > 3)
       status === 'waiting' ? 'animate-ring' : '',
       status === 'unknown' ? 'hv-unknown-hatch' : '',
     ]"
-    :style="{ background: STATUS_COLOR[status], color: STATUS_INK[status] }"
+    :style="
+      statusSolid(status)
+        ? { background: STATUS_COLOR[status], color: STATUS_INK[status] }
+        : {
+            background: statusTint(status),
+            color: 'var(--ink)',
+            boxShadow: `inset 0 0 0 2.5px ${STATUS_COLOR[status]}`,
+          }
+    "
     :data-status="status"
     aria-hidden="true"
   >

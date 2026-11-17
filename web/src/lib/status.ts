@@ -44,3 +44,14 @@ export const STATUS_PRIORITY: Record<TableStatus, number> = {
   reserved: 5,
   unknown: 6,
 }
+
+/**
+ * The calm treatment of a status: a light tint of its colour with a ring in the full colour. Only a table that
+ * is waiting for a waiter gets the saturated solid, so the one thing that needs action is the loudest thing.
+ */
+export function statusTint(status: TableStatus): string {
+  return `color-mix(in srgb, ${STATUS_COLOR[status]} 17%, var(--surface))`
+}
+export function statusSolid(status: TableStatus): boolean {
+  return status === 'waiting'
+}
