@@ -11,11 +11,12 @@ param(
     [switch]$SkipSeed,  # reuse the fixture/history already in the database (re-run without the ~3 min setup)
     [string]$Fixture = "",   # fixture file (default tools/load/fixture.json); use a private one together with -Database hallvision_load
     [switch]$Persistent,    # DB_PERSISTENT=true: workers keep their MySQL connection between requests (off by default: no end-to-end gain measured, see docs/LOAD_REPORT.md)
+    [string]$BackendDir = "",  # backend checkout to run (default: this one); e.g. an older revision for an A/B comparison
     [switch]$NoQueue        # web only (no queue workers): isolates the HTTP side
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path "$PSScriptRoot\..\.."
-$backend = Join-Path $root "backend"
+$backend = if ($BackendDir) { $BackendDir } else { Join-Path $root "backend" }
 $py = Join-Path $root "edge\.venv\Scripts\python.exe"
 # The shared test database is protected by hv-test.lock; a private load database (e.g. hallvision_load) only needs the
 # hv-load.lock that serialises the heavy measurements of several people.
