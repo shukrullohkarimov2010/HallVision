@@ -10,6 +10,8 @@ export default tseslint.config(
     ignores: [
       'dist',
       'dist-e2e',
+      'android',
+      'ios',
       'dev-dist',
       'node_modules',
       'coverage',

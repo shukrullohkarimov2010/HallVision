@@ -3,3 +3,4 @@ playwright-report/
 dev-dist/
 tests/e2e/zz-*
 dist-e2e/
+/android

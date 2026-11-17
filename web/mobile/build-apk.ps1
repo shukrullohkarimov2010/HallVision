@@ -47,6 +47,8 @@ try {
     if (-not (Test-Path "android")) { npx cap add android; if ($LASTEXITCODE) { throw "cap add android failed" } }
     npm run build; if ($LASTEXITCODE) { throw "web build failed" }
     npx cap sync android; if ($LASTEXITCODE) { throw "cap sync failed" }
+    $env:PW_CHANNEL = "chrome"
+    node mobile\make-icons.mjs; if ($LASTEXITCODE) { throw "icon generation failed" }   # brand launcher icons into android/res
 
     if ($env:HV_DEV_CLEARTEXT -eq "1") {
         $overlay = "android\app\src\debug"
