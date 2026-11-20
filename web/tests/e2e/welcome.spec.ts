@@ -53,4 +53,64 @@ test.describe('welcome page', () => {
     )
     expect(overflow).toBeLessThanOrEqual(0)
   })
+
+  test('scrolling changes the phone screen and reverses when scrolling back', async ({ page }) => {
+    await baseApi('owner').attach(page)
+    await page.goto('/welcome')
+    const phone = page.locator('.phone-scene')
+    await expect(phone).toHaveAttribute('data-screen', 'hall')
+    const phoneBounds = async () => (await page.locator('.phone-body').boundingBox())!
+    const hall = await phoneBounds()
+
+    await page
+      .locator('.story-panel')
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect(phone).toHaveAttribute('data-screen', 'events')
+    const eventsText = (await page.locator('.story-panel').first().boundingBox())!
+    await expect
+      .poll(async () => {
+        const bounds = await phoneBounds()
+        return bounds.x + bounds.width
+      })
+      .toBeLessThan(eventsText.x)
+    const events = await phoneBounds()
+    expect(events.x + events.width).toBeLessThan(eventsText.x)
+    expect(events.x).toBeLessThan(hall.x - 200)
+
+    await page
+      .locator('.story-panel')
+      .nth(1)
+      .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect(phone).toHaveAttribute('data-screen', 'reports')
+    const reportsText = (await page.locator('.story-panel').nth(1).boundingBox())!
+    await expect
+      .poll(async () => (await phoneBounds()).x)
+      .toBeGreaterThan(reportsText.x + reportsText.width)
+    const reports = await phoneBounds()
+    expect(reportsText.x + reportsText.width).toBeLessThan(reports.x)
+    expect(reports.x).toBeGreaterThan(events.x + 200)
+
+    await page
+      .locator('.story-panel')
+      .last()
+      .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect(phone).toHaveAttribute('data-screen', 'waiter')
+    const waiterText = (await page.locator('.story-panel').last().boundingBox())!
+    await expect
+      .poll(async () => {
+        const bounds = await phoneBounds()
+        return bounds.x + bounds.width
+      })
+      .toBeLessThan(waiterText.x)
+    const waiter = await phoneBounds()
+    expect(waiter.x + waiter.width).toBeLessThan(waiterText.x)
+    expect(waiter.x).toBeLessThan(reports.x - 200)
+
+    await page.locator('.welcome-statuses').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    await expect(page.locator('.phone-sticky')).toHaveCSS('opacity', '0')
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(phone).toHaveAttribute('data-screen', 'hall')
+  })
 })
