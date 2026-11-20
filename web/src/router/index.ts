@@ -183,6 +183,11 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/waiter/WaiterShiftView.vue'),
         meta: { titleKey: 'waiter.shift', ability: 'waiter.app' },
       },
+      {
+        path: 'profile',
+        component: () => import('@/views/ProfileView.vue'),
+        meta: { titleKey: 'nav.profile', ability: 'waiter.app' },
+      },
     ],
   },
   {
