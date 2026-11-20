@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import ImpersonationBanner from '@/components/ImpersonationBanner.vue'
-import UserMenu from '@/components/UserMenu.vue'
 import ConnectionIndicator from '@/components/hall/ConnectionIndicator.vue'
 import PushPrompt from '@/components/waiter/PushPrompt.vue'
 import Icon from '@/components/ui/Icon.vue'
@@ -44,7 +43,6 @@ const tabs = computed(() => [
     badge: notifications.unreadCount,
   },
   { to: '/waiter/shift', icon: 'clock', label: t('waiter.shift'), testid: 'waiter-tab-shift' },
-  { to: '/waiter/profile', icon: 'user', label: t('nav.profile'), testid: 'waiter-tab-profile' },
 ])
 function active(to: string): boolean {
   return to === '/waiter'
@@ -116,7 +114,6 @@ function goto(to: string): void {
           </p>
         </div>
         <ConnectionIndicator />
-        <UserMenu />
       </div>
       <div
         v-if="offline || outbox.count"
@@ -160,12 +157,12 @@ function goto(to: string): void {
       class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[var(--surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
       :aria-label="t('common.menu')"
     >
-      <div class="mx-auto grid max-w-xl grid-cols-4">
+      <div class="mx-auto grid max-w-xl grid-cols-3">
         <button
           v-for="tab in tabs"
           :key="tab.to"
           type="button"
-          class="relative flex h-[72px] min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] font-semibold transition-colors"
+          class="relative flex h-[72px] flex-col items-center justify-center gap-0.5 text-small font-semibold transition-colors"
           :class="active(tab.to) ? 'text-[var(--ink)]' : 'text-[var(--muted)]'"
           :aria-current="active(tab.to) ? 'page' : undefined"
           :data-testid="tab.testid"
@@ -183,7 +180,7 @@ function goto(to: string): void {
               >{{ tab.badge }}</span
             >
           </span>
-          <span class="w-full truncate">{{ tab.label }}</span>
+          {{ tab.label }}
         </button>
       </div>
     </nav>
