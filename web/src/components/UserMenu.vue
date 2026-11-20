@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import LocaleSwitch from '@/components/LocaleSwitch.vue'
 import Icon from '@/components/ui/Icon.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -13,6 +13,7 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const ui = useUiStore()
 const router = useRouter()
+const route = useRoute()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 
@@ -120,7 +121,12 @@ function switchOrg(): void {
           </div>
         </div>
         <div class="my-1 border-t border-[var(--line)]" />
-        <RouterLink to="/profile" role="menuitem" class="menu-item" @click="open = false">
+        <RouterLink
+          :to="route.path.startsWith('/waiter') ? '/waiter/profile' : '/profile'"
+          role="menuitem"
+          class="menu-item"
+          @click="open = false"
+        >
           <Icon name="user" :size="16" />{{ t('nav.profile') }}
         </RouterLink>
         <button

@@ -16,6 +16,57 @@ async function open(page: Page, api: MockApi, path = '/waiter') {
 }
 
 test.describe('T44 waiter app (mobile)', () => {
+  test('four bottom tabs keep the profile inside the waiter app', async ({ page }) => {
+    const api = baseApi('waiter')
+    mockWaiter(api)
+    await open(page, api)
+
+    for (const tab of ['tables', 'notifications', 'shift', 'profile'])
+      await expect(page.getByTestId(`waiter-tab-${tab}`)).toBeVisible()
+    await page.getByTestId('waiter-tab-profile').click()
+    await expect(page).toHaveURL(/\/waiter\/profile$/)
+    await expect(page.getByTestId('waiter-tab-profile')).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('owner sees four primary sections in the bottom bar', async ({ page }) => {
+    const api = baseApi('owner')
+    await api.attach(page)
+    await signIn(page)
+    await page.goto('/dashboard')
+
+    const bar = page.getByTestId('mobile-nav')
+    await expect(bar.locator('a')).toHaveCount(4)
+    for (const section of ['overview', 'floor', 'events', 'chart'])
+      await expect(page.getByTestId(`mobile-nav-${section}`)).toBeVisible()
+    await page.getByTestId('mobile-nav-events').click()
+    await expect(page).toHaveURL(/\/venues\/1\/events$/)
+    await expect(page.getByTestId('mobile-nav-events')).toHaveAttribute('aria-current', 'page')
+  })
+
+  for (const role of ['host', 'installer'] as const) {
+    test(`${role} sees only available sections in the bottom bar`, async ({ page }) => {
+      const api = baseApi(role)
+      await api.attach(page)
+      await signIn(page)
+      await page.goto('/profile')
+
+      const bar = page.getByTestId('mobile-nav')
+      await expect(bar.locator('a, button')).toHaveCount(4)
+      await expect(page.getByTestId('mobile-nav-floor')).toBeVisible()
+      await expect(page.getByTestId('mobile-nav-overview')).toHaveCount(0)
+      if (role === 'host') {
+        await expect(page.getByTestId('mobile-nav-events')).toBeVisible()
+        await expect(page.getByTestId('mobile-nav-bell')).toBeVisible()
+        await expect(page.getByTestId('mobile-nav-setup')).toHaveCount(0)
+      } else {
+        await expect(page.getByTestId('mobile-nav-setup')).toBeVisible()
+        await expect(page.getByTestId('mobile-nav-more')).toBeVisible()
+        await page.getByTestId('mobile-nav-more').click()
+        await expect(page.getByTestId('nav-hall')).toBeVisible()
+      }
+    })
+  }
+
   test('my tables: only the assigned zone, "Подошёл" calls service-started', async ({ page }) => {
     const api = baseApi('waiter')
     mockWaiter(api, { assignments: true })
