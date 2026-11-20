@@ -129,6 +129,32 @@ const companyNav = computed<NavItem[]>(() =>
 
 const showOverview = computed(() => auth.can('dashboard.view'))
 const showWaiter = computed(() => auth.roles.includes('waiter') || auth.roles.includes('host'))
+const mobileNav = computed(() => {
+  const id = vid.value
+  const items: { to: string; label: string; icon: string; match?: string }[] = []
+  if (showOverview.value)
+    items.push({ to: '/dashboard', label: t('nav.dashboard'), icon: 'overview' })
+  if (id && auth.can('hall.view', id))
+    items.push({ to: `/venues/${id}/hall`, label: t('nav.hall'), icon: 'floor' })
+  if (id && auth.can('events.view', id))
+    items.push({ to: `/venues/${id}/events`, label: t('nav.events'), icon: 'events' })
+  if (id && auth.can('analytics.light', id))
+    items.push({
+      to: `/venues/${id}/analytics/occupancy`,
+      label: t('nav.analytics'),
+      icon: 'chart',
+      match: `/venues/${id}/analytics`,
+    })
+  if (id && auth.can('setup.access', id) && items.length < 4)
+    items.push({ to: `/venues/${id}/setup`, label: t('nav.setup'), icon: 'setup' })
+  if (showWaiter.value && items.length < 4)
+    items.push({ to: '/waiter', label: t('nav.waiter'), icon: 'bell' })
+  if (auth.can('organization.view') && items.length < 4)
+    items.push({ to: '/organization', label: t('nav.organization'), icon: 'building' })
+  if (items.length < 4) items.push({ to: '/profile', label: t('nav.profile'), icon: 'user' })
+  if (items.length < 4) items.push({ to: '', label: t('common.menu'), icon: 'menu' })
+  return items.slice(0, 4)
+})
 const missingFeature = computed(() => {
   const f = route.meta.feature
   return f && !org.feature(f) ? f : null
@@ -293,13 +319,63 @@ function openHallScreen(): void {
         <UserMenu />
       </header>
 
-      <main id="main" class="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7" tabindex="-1">
+      <main
+        id="main"
+        class="flex-1 px-4 pt-5 pb-[calc(100px+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-7"
+        tabindex="-1"
+      >
         <PlanUpsellScreen v-if="missingFeature" :feature="missingFeature" />
         <RouterView v-else v-slot="{ Component }">
           <component :is="Component" :key="route.path" />
         </RouterView>
       </main>
     </div>
+    <nav
+      v-if="mobileNav.length"
+      class="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[var(--surface)]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(0,0,0,0.05)] backdrop-blur lg:hidden"
+      :aria-label="t('common.menu')"
+      data-testid="mobile-nav"
+    >
+      <div class="mx-auto grid max-w-xl grid-cols-4">
+        <template v-for="item in mobileNav" :key="item.to || 'more'">
+          <button
+            v-if="!item.to"
+            type="button"
+            class="flex min-w-0 h-[72px] flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] font-semibold text-[var(--muted)]"
+            :aria-expanded="mobileOpen"
+            data-testid="mobile-nav-more"
+            @click="mobileOpen = true"
+          >
+            <span class="rounded-full px-4 py-1"><Icon :name="item.icon" :size="24" /></span>
+            <span class="w-full truncate">{{ item.label }}</span>
+          </button>
+          <RouterLink
+            v-else
+            :to="item.to"
+            class="flex min-w-0 h-[72px] flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] font-semibold transition-colors"
+            :class="
+              route.path.startsWith(item.match ?? item.to)
+                ? 'text-[var(--ink)]'
+                : 'text-[var(--muted)]'
+            "
+            :aria-current="route.path.startsWith(item.match ?? item.to) ? 'page' : undefined"
+            :data-testid="`mobile-nav-${item.icon}`"
+          >
+            <span
+              class="rounded-full px-4 py-1"
+              :class="
+                route.path.startsWith(item.match ?? item.to)
+                  ? 'bg-brand-soft text-brand-strong dark:text-brand'
+                  : ''
+              "
+            >
+              <Icon :name="item.icon" :size="24" />
+            </span>
+            <span class="w-full truncate">{{ item.label }}</span>
+          </RouterLink>
+        </template>
+      </div>
+    </nav>
   </div>
 </template>
 
